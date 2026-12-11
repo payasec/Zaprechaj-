@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ZapRechaj Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap">
+<style>
+/* VOICE  work: a shop owner's back office, calm and exact
+   IDEA   the price board behind the counter: one row per product, prices editable in place
+   PICTURE the product list itself, with colour chips and "dès" prices
+   COLOUR white, ink #0e1033, cobalt #1f3cff for actions, zap yellow for the brand mark, red for delete
+   TYPE   Archivo 900 titles + Archivo 500 text
+   LAYOUT top bar, settings strip, product list; editor opens as a sheet over the list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1027);--soft:light-dark(#f4f5fb,#161a3d);--ink:light-dark(#0e1033,#eef0ff);--mut:light-dark(#555a7d,#b4b8dc);--line:light-dark(#dfe2f2,#2a3068);--blue:#1f3cff;--zap:#ffdf2b;--red:#d92d20;--ok:#12a150}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.1;margin:0;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+.in{max-width:980px;margin:0 auto;padding:0 max(16px,4vw)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--blue);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.sec{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.5;cursor:wait}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;font-size:16px}
+textarea{min-height:76px;resize:vertical}
+label.l{display:block;font-weight:700;font-size:14px;margin:12px 0 5px}
+.hint{color:var(--mut);font-size:14px;margin:4px 0 0}
+:focus-visible{outline:3px solid var(--zap);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.login{min-height:100svh;display:grid;place-items:center;padding:24px 16px;background:var(--blue)}
+.lbox{width:min(400px,100%);background:var(--bg);border-radius:18px;padding:26px}
+.lbox h1{font-size:30px;display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.err{color:var(--red);font-size:14px;min-height:20px;margin-top:8px}
+</style>
+<section class="login" id="login">
+  <form class="lbox" id="lf">
+    <h1><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffdf2b"/><path d="M18 4 8 18h7l-2 10 11-15h-7z" fill="#0e1033"/></svg>Admin</h1>
+    <p class="hint">Espace réservé au propriétaire de ZapRechaj.</p>
+    <label class="l" for="le">E-mail</label>
+    <input id="le" type="email" autocomplete="username" required>
+    <label class="l" for="lp">Mot de passe</label>
+    <input id="lp" type="password" autocomplete="current-password" required>
+    <button class="btn" id="lb" style="width:100%;margin-top:16px">Se connecter</button>
+    <div class="err" id="lerr" role="alert"></div>
+    <p class="hint" id="lok" style="color:var(--ok)"></p>
+    <p class="hint" style="margin-top:14px">Première fois ? <button type="button" id="lsw" style="border:0;background:none;color:var(--blue);font-weight:700;cursor:pointer;padding:0;min-height:32px">Créer mon compte</button></p>
+  </form>
+</section>
+
+<style>
+.app{display:none}
+.app.on{display:block}
+.bar{background:var(--blue);color:#fff;position:sticky;top:0;z-index:10}
+.bar .in{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block:10px}
+.bar h1{font-size:22px;display:flex;align-items:center;gap:8px;margin-right:auto}
+.bar a,.bar button{color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:9px;min-height:40px;padding:0 12px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.blk{padding-block:22px;border-bottom:1px solid var(--line)}
+.blk h2{font-size:24px;margin-bottom:4px}
+.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:12px;align-items:end;margin-top:8px}
+@media(max-width:700px){.set{grid-template-columns:1fr}}
+</style>
+<div class="app" id="app">
+  <header class="bar"><div class="in">
+    <h1><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffdf2b"/><path d="M18 4 8 18h7l-2 10 11-15h-7z" fill="#0e1033"/></svg>ZapRechaj Admin</h1>
+    <a href="index.html" target="_blank" rel="noopener">Voir le site</a>
+    <button id="pwb">Mot de passe</button>
+    <button id="out">Déconnexion</button>
+  </div></header>
+
+  <section class="blk"><div class="in">
+    <h2>Réglages du site</h2>
+    <p class="hint">Visibles tout de suite sur le site après enregistrement.</p>
+    <div class="set">
+      <div><label class="l" for="swa">Numéro WhatsApp</label><input id="swa" inputmode="numeric" placeholder="50946897110"><p class="hint">509 + 8 chiffres, sans espace</p></div>
+      <div><label class="l" for="spr">Bandeau promo</label><input id="spr" placeholder="Vide = pas de bandeau"><p class="hint">Ex. Promo fin d'année : +10 % de diamants</p></div>
+      <div><button class="btn" id="ssave">Enregistrer</button><p class="hint">&nbsp;</p></div>
+    </div>
+  </div></section>
+
+<style>
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.tools input{flex:1 1 220px;width:auto}
+.tools select{flex:0 1 200px;width:auto}
+.list{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.it.off{opacity:.55}
+.sw{width:44px;height:44px;border-radius:10px;background:var(--c);display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px}
+.it b{display:block;line-height:1.2}
+.it small{color:var(--mut);font-size:14px}
+.acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.tg{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:0 10px;min-height:36px;cursor:pointer;background:var(--soft);white-space:nowrap}
+.tg input{width:18px;height:18px;min-height:0;margin:0}
+.adj{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:16px}
+.adj summary{font-weight:700;cursor:pointer;min-height:28px}
+.adjr{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:10px}
+.adjr>div{flex:1 1 150px}
+@media(max-width:560px){.it{grid-template-columns:44px minmax(0,1fr)}.acts{grid-column:1/-1;justify-content:flex-start}}
+</style>
+  <section class="blk"><div class="in">
+    <h2>Produits et prix</h2>
+    <p class="hint" id="pc">Chargement…</p>
+    <div class="tools">
+      <input id="fq" type="search" placeholder="Chercher un produit" aria-label="Chercher un produit">
+      <select id="fc" aria-label="Catégorie"></select>
+      <button class="btn" id="new">+ Nouveau produit</button>
+    </div>
+    <div class="list" id="list"></div>
+    <details class="adj">
+      <summary>Changer plusieurs prix d'un coup (par exemple si le dollar monte)</summary>
+      <div class="adjr">
+        <div><label class="l" for="ac">Catégorie</label><select id="ac"></select></div>
+        <div><label class="l" for="ap">Variation en %</label><input id="ap" type="number" step="1" placeholder="Ex. 5 ou -3"></div>
+        <div><label class="l" for="ar">Arrondir à</label><select id="ar"><option value="1">1 G</option><option value="5" selected>5 G</option><option value="10">10 G</option></select></div>
+        <button class="btn" id="ago">Appliquer</button>
+      </div>
+      <p class="hint" id="aprev"></p>
+    </details>
+  </div></section>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(8,10,35,.55);z-index:30;display:none}
+.ov.on{display:block}
+.sheet{position:fixed;top:0;right:0;height:100%;width:min(620px,100%);background:var(--bg);z-index:31;overflow-y:auto;transform:translateX(105%);transition:transform .22s}
+.sheet.on{transform:none}
+.sh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+.sh h2{font-size:22px;flex:1}
+.sb{padding:4px 18px 120px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+@media(max-width:520px){.g2{grid-template-columns:1fr}}
+.packs{display:grid;gap:8px;margin-top:6px}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:6px;align-items:center}
+.pr .mini{display:flex;gap:4px}
+.mini button{width:40px;height:44px;border:1px solid var(--line);border-radius:9px;background:var(--soft);cursor:pointer;font-weight:900}
+.nets{display:flex;gap:8px;flex-wrap:wrap}
+.foot{position:sticky;bottom:0;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;padding:12px 18px;background:var(--bg);border-top:1px solid var(--line)}
+.confirm{display:none;background:color-mix(in srgb,var(--red) 10%,var(--bg));border:1px solid var(--red);border-radius:12px;padding:12px;margin-top:14px}
+.confirm.on{display:block}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;display:none;max-width:calc(100% - 32px)}
+.toast.on{display:block}
+.toast.bad{background:var(--red);color:#fff}
+@media(max-width:480px){.pr{grid-template-columns:minmax(0,1fr) 80px auto;gap:4px}.mini button{width:32px}}
+</style>
+<div class="ov" id="ov"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="et">
+  <div class="sh"><h2 id="et">Produit</h2><button class="btn sec" id="ex" aria-label="Fermer">✕</button></div>
+  <div class="sb" id="eb"></div>
+  <div class="foot"><button class="btn red" id="edel">Supprimer</button><div style="display:flex;gap:8px"><button class="btn sec" id="ecan">Annuler</button><button class="btn" id="esave">Enregistrer</button></div></div>
+</aside>
+<aside class="sheet" id="pws" role="dialog" aria-modal="true" aria-labelledby="pwt">
+  <div class="sh"><h2 id="pwt">Changer le mot de passe</h2><button class="btn sec" id="pwx" aria-label="Fermer">✕</button></div>
+  <div class="sb">
+    <label class="l" for="pw1">Nouveau mot de passe</label><input id="pw1" type="password" autocomplete="new-password" minlength="8">
+    <label class="l" for="pw2">Répéter</label><input id="pw2" type="password" autocomplete="new-password">
+    <p class="hint">8 caractères minimum.</p>
+    <button class="btn" id="pwgo" style="margin-top:14px">Enregistrer le mot de passe</button>
+    <div class="err" id="pwerr" role="alert"></div>
+  </div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script>
+{
+const C=window.ZR_CONFIG||{};
+const CATS={jeux:'Jeux',tiktok:'TikTok',tel:'Recharges téléphone',cartes:'Cartes cadeaux',stock:'Stockage',crypto:'Crypto'};
+const KINDS={id:'ID du joueur (Free Fire, PUBG…)',code:'Code envoyé au client (cartes, Roblox…)',phone:'Numéro de téléphone (Digicel, Natcom)',email:'E-mail (Supercell ID)',wallet:'Adresse wallet (crypto)'};
+const ICOS={gem:'Diamant',coin:'Pièce TikTok',target:'Cible (jeux de tir)',phone:'Téléphone',cube:'Cube',ball:'Ballon',card:'Carte',cloud:'Nuage',usdt:'USDT',btc:'Bitcoin'};
+const NETS=['TRC20','BEP20','Bitcoin'];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G=n=>Number(n).toLocaleString('fr-FR').replace(/ | /g,' ')+' G';
+let S=null,products=[],edit=null,isNew=false;
+const store={get(){try{return JSON.parse(sessionStorage.getItem('zr-admin')||'null')}catch(e){return null}},set(v){try{v?sessionStorage.setItem('zr-admin',JSON.stringify(v)):sessionStorage.removeItem('zr-admin')}catch(e){}}};
+function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',3200)}
+
+async function auth(path,body){
+  const r=await fetch(C.SUPABASE_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:C.SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error_description||j.msg||j.message||'Erreur de connexion');
+  return {token:j.access_token,refresh:j.refresh_token,email:j.user&&j.user.email,exp:Date.now()+((j.expires_in||3600)-60)*1000};
+}
+async function refresh(){S=await auth('token?grant_type=refresh_token',{refresh_token:S.refresh});store.set(S)}
+async function api(path,opt={},retry=true){
+  if(S&&Date.now()>S.exp)await refresh();
+  const r=await fetch(C.SUPABASE_URL+path,{...opt,headers:{apikey:C.SUPABASE_KEY,Authorization:'Bearer '+(S?S.token:C.SUPABASE_KEY),'Content-Type':'application/json',Prefer:'return=representation',...(opt.headers||{})}});
+  if(r.status===401&&retry&&S){await refresh();return api(path,opt,false)}
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok)throw new Error((j&&(j.message||j.msg))||('Erreur '+r.status));
+  return j;
+}
+
+async function start(){
+  try{
+    const me=await api('/rest/v1/admins?select=email');
+    if(!me||!me.length){store.set(null);S=null;$('#lerr').textContent="Ce compte n'a pas les droits d'admin.";return}
+  }catch(e){store.set(null);S=null;$('#lerr').textContent='Session expirée, reconnecte-toi.';return}
+  $('#login').style.display='none';$('#app').classList.add('on');
+  await Promise.all([loadSettings(),loadProducts()]);
+}
+let signup=false;
+$('#lsw').addEventListener('click',()=>{signup=!signup;$('#lb').textContent=signup?'Créer mon compte':'Se connecter';$('#lsw').textContent=signup?"J'ai déjà un compte":'Créer mon compte';$('#lp').autocomplete=signup?'new-password':'current-password';$('#lerr').textContent='';$('#lok').textContent=''});
+$('#lf').addEventListener('submit',async e=>{
+  e.preventDefault();const b=$('#lb');b.disabled=true;$('#lerr').textContent='';$('#lok').textContent='';
+  if(signup){
+    try{if($('#lp').value.length<8)throw new Error('Mot de passe : 8 caractères minimum.');
+      const r=await fetch(C.SUPABASE_URL+'/auth/v1/signup',{method:'POST',headers:{apikey:C.SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:$('#le').value.trim(),password:$('#lp').value})});
+      const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||'Erreur');
+      $('#lok').textContent="Compte créé. Ouvre l'e-mail de confirmation et clique sur le lien (si une page d'erreur s'ouvre, ce n'est pas grave), puis reviens ici te connecter.";
+      $('#lsw').click();$('#lok').textContent="Compte créé. Ouvre l'e-mail de confirmation et clique sur le lien (si une page d'erreur s'ouvre, ce n'est pas grave), puis reviens ici te connecter.";}
+    catch(err){$('#lerr').textContent=err.message}
+    b.disabled=false;return;
+  }
+  try{S=await auth('token?grant_type=password',{email:$('#le').value.trim(),password:$('#lp').value});store.set(S);$('#lp').value='';await start()}
+  catch(err){$('#lerr').textContent=/invalid/i.test(err.message)?'E-mail ou mot de passe incorrect.':/confirm/i.test(err.message)?"Confirme d'abord ton e-mail avec le lien reçu.":err.message}
+  b.disabled=false;
+});
+$('#out').addEventListener('click',async()=>{try{await fetch(C.SUPABASE_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:C.SUPABASE_KEY,Authorization:'Bearer '+S.token}})}catch(e){}store.set(null);S=null;location.reload()});
+
+async function loadSettings(){
+  const r=await api('/rest/v1/settings?select=*&id=eq.1');const s=r&&r[0]||{};
+  $('#swa').value=s.whatsapp||'';$('#spr').value=s.promo||'';
+}
+$('#ssave').addEventListener('click',async()=>{
+  const wa=$('#swa').value.replace(/\D/g,'');
+  if(!/^509\d{8}$/.test(wa)){toast('Le numéro doit être 509 + 8 chiffres.',1);$('#swa').focus();return}
+  try{const r=await api('/rest/v1/settings?id=eq.1',{method:'PATCH',body:JSON.stringify({whatsapp:wa,promo:$('#spr').value.trim(),updated_at:new Date().toISOString()})});
+    if(!r||!r.length)throw new Error('Non autorisé');$('#swa').value=wa;toast('Réglages enregistrés')}
+  catch(e){toast(e.message,1)}
+});
+
+const minP=p=>{const v=(p.packs||[]).map(x=>Number(x[1])).filter(n=>n>0);return v.length?Math.min(...v):0};
+async function loadProducts(){products=await api('/rest/v1/products?select=*&order=sort.asc,name.asc')||[];render()}
+function opts(sel,obj,first){sel.innerHTML=(first?`<option value="">${first}</option>`:'')+Object.entries(obj).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}
+opts($('#fc'),CATS,'Toutes les catégories');opts($('#ac'),CATS,'Toutes les catégories');
+function render(){
+  const q=$('#fq').value.trim().toLowerCase(),c=$('#fc').value;
+  const L=products.filter(p=>(!c||p.cat===c)&&(p.name+' '+p.tags+' '+p.id).toLowerCase().includes(q));
+  $('#pc').textContent=`${products.length} produits, ${products.filter(p=>p.active).length} visibles sur le site.`;
+  $('#list').innerHTML=L.length?L.map(p=>`<div class="it${p.active?'':' off'}" data-id="${esc(p.id)}">
+    <span class="sw" style="--c:${/^#[0-9a-fA-F]{3,8}$/.test(p.color)?p.color:'#1f3cff'}">${esc(p.name.slice(0,2).toUpperCase())}</span>
+    <div><b>${esc(p.name)}</b><small>${esc(CATS[p.cat]||p.cat)} · ${(p.packs||[]).length} packs · dès ${G(minP(p))}</small></div>
+    <div class="acts"><label class="tg"><input type="checkbox" data-t="active" ${p.active?'checked':''}> Visible</label><label class="tg"><input type="checkbox" data-t="hot" ${p.hot?'checked':''}> Top vente</label><button class="btn sec" data-e>Modifier</button></div></div>`).join(''):'<p class="hint">Aucun produit trouvé.</p>';
+}
+$('#fq').addEventListener('input',render);$('#fc').addEventListener('change',render);
+$('#list').addEventListener('change',async e=>{
+  const t=e.target.dataset.t;if(!t)return;const id=e.target.closest('.it').dataset.id,p=products.find(x=>x.id===id),v=e.target.checked;
+  try{const r=await api('/rest/v1/products?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({[t]:v,updated_at:new Date().toISOString()})});if(!r||!r.length)throw new Error('Non autorisé');p[t]=v;render();toast(t==='active'?(v?'Produit visible':'Produit caché'):(v?'Marqué Top vente':'Plus en Top vente'))}
+  catch(err){e.target.checked=!v;toast(err.message,1)}
+});
+$('#list').addEventListener('click',e=>{if(e.target.closest('[data-e]'))openEd(e.target.closest('.it').dataset.id)});
+$('#new').addEventListener('click',()=>openEd(null));
+
+function openEd(id){
+  isNew=!id;
+  const p=id?products.find(x=>x.id===id):{id:'',name:'',cat:'jeux',kind:'id',ico:'gem',color:'#1f3cff',nets:null,tags:'',note:'',hot:false,active:true,sort:(products.length+1)*10,packs:[['',0]]};
+  edit=JSON.parse(JSON.stringify(p));if(!Array.isArray(edit.packs))edit.packs=[];
+  $('#et').textContent=isNew?'Nouveau produit':p.name;$('#edel').style.visibility=isNew?'hidden':'visible';
+  drawEd();$('#ov').classList.add('on');$('#sheet').classList.add('on');
+}
+function drawEd(){
+  const p=edit;
+  $('#eb').innerHTML=`
+  <label class="l" for="en">Nom affiché</label><input id="en" value="${esc(p.name)}" placeholder="Ex. Free Fire">
+  ${isNew?`<label class="l" for="eid">Code court (unique, sans espace)</label><input id="eid" value="${esc(p.id)}" placeholder="Ex. mlbb"><p class="hint">Lettres et chiffres seulement. On ne peut plus le changer ensuite.</p>`:''}
+  <div class="g2">
+    <div><label class="l" for="ecat">Catégorie</label><select id="ecat">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${k===p.cat?'selected':''}>${v}</option>`).join('')}</select></div>
+    <div><label class="l" for="eico">Icône</label><select id="eico">${Object.entries(ICOS).map(([k,v])=>`<option value="${k}" ${k===p.ico?'selected':''}>${v}</option>`).join('')}</select></div>
+  </div>
+  <label class="l" for="ekind">Ce que le client doit donner</label><select id="ekind">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}" ${k===p.kind?'selected':''}>${v}</option>`).join('')}</select>
+  <div id="enw" ${p.kind==='wallet'?'':'hidden'}><label class="l">Réseaux acceptés</label><div class="nets">${NETS.map(n=>`<label class="tg"><input type="checkbox" data-net="${n}" ${(p.nets||[]).includes(n)?'checked':''}> ${n}</label>`).join('')}</div></div>
+  <div class="g2">
+    <div><label class="l" for="ecol">Couleur</label><input id="ecol" type="color" value="${/^#[0-9a-fA-F]{6}$/.test(p.color)?p.color:'#1f3cff'}" style="padding:4px"></div>
+    <div><label class="l" for="esort">Ordre d'affichage</label><input id="esort" type="number" value="${Number(p.sort)||0}"><p class="hint">Plus petit = plus haut</p></div>
+  </div>
+  <label class="l" for="enote">Note pour le client (facultatif)</label><textarea id="enote" placeholder="Ex. Taux du jour : 1 USDT = 138 G">${esc(p.note||'')}</textarea>
+  <label class="l" for="etags">Mots-clés pour la recherche</label><input id="etags" value="${esc(p.tags||'')}" placeholder="Ex. diamants garena">
+  <label class="l">Packs et prix (en gourdes)</label>
+  <div class="packs" id="epk">${p.packs.map((x,i)=>`<div class="pr" data-i="${i}">
+    <input data-f="l" value="${esc(x[0])}" placeholder="Nom du pack" aria-label="Nom du pack ${i+1}">
+    <input data-f="p" type="number" min="1" step="1" value="${Number(x[1])||''}" placeholder="Prix" aria-label="Prix du pack ${i+1}">
+    <div class="mini"><button data-m="up" aria-label="Monter">↑</button><button data-m="dn" aria-label="Descendre">↓</button><button data-m="rm" aria-label="Retirer">✕</button></div></div>`).join('')}</div>
+  <button class="btn sec" id="eadd" style="margin-top:8px">+ Ajouter un pack</button>
+  <div class="confirm" id="econf"><b>Supprimer « ${esc(p.name)} » pour de bon ?</b><p class="hint">Pour le cacher sans le perdre, décoche plutôt « Visible ».</p><div style="display:flex;gap:8px;margin-top:10px"><button class="btn red" id="edel2">Oui, supprimer</button><button class="btn sec" id="edelno">Non</button></div></div>`;
+}
+function readEd(){
+  edit.name=$('#en').value.trim();if(isNew)edit.id=$('#eid').value.trim().toLowerCase();
+  edit.cat=$('#ecat').value;edit.ico=$('#eico').value;edit.kind=$('#ekind').value;edit.color=$('#ecol').value;
+  edit.sort=parseInt($('#esort').value,10)||0;edit.note=$('#enote').value.trim();edit.tags=$('#etags').value.trim();
+  edit.nets=edit.kind==='wallet'?[...document.querySelectorAll('[data-net]')].filter(c=>c.checked).map(c=>c.dataset.net):null;
+  edit.packs=[...document.querySelectorAll('#epk .pr')].map(r=>[r.querySelector('[data-f=l]').value.trim(),Math.round(Number(r.querySelector('[data-f=p]').value))]);
+}
+$('#eb').addEventListener('click',e=>{
+  const m=e.target.dataset.m;
+  if(m){e.preventDefault();readEd();const i=+e.target.closest('.pr').dataset.i,P=edit.packs;
+    if(m==='rm')P.splice(i,1);if(m==='up'&&i>0)[P[i-1],P[i]]=[P[i],P[i-1]];if(m==='dn'&&i<P.length-1)[P[i+1],P[i]]=[P[i],P[i+1]];drawEd();return}
+  if(e.target.id==='eadd'){readEd();edit.packs.push(['',0]);drawEd();const r=document.querySelectorAll('#epk .pr');r[r.length-1].querySelector('input').focus()}
+  if(e.target.id==='edelno')$('#econf').classList.remove('on');
+  if(e.target.id==='edel2')del();
+});
+$('#eb').addEventListener('change',e=>{if(e.target.id==='ekind')$('#enw').hidden=e.target.value!=='wallet'});
+function closeEd(){$('#ov').classList.remove('on');$('#sheet').classList.remove('on');$('#pws').classList.remove('on');edit=null}
+$('#ex').addEventListener('click',closeEd);$('#ecan').addEventListener('click',closeEd);$('#ov').addEventListener('click',closeEd);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEd()});
+$('#edel').addEventListener('click',()=>{const c=$('#econf');c.classList.add('on');c.scrollIntoView({behavior:'smooth',block:'center'})});
+async function del(){
+  try{const r=await api('/rest/v1/products?id=eq.'+encodeURIComponent(edit.id),{method:'DELETE'});if(!r||!r.length)throw new Error('Non autorisé');
+    products=products.filter(p=>p.id!==edit.id);closeEd();render();toast('Produit supprimé')}catch(e){toast(e.message,1)}
+}
+$('#esave').addEventListener('click',async()=>{
+  readEd();const p=edit;
+  if(!p.name)return toast('Donne un nom au produit.',1);
+  if(isNew&&!/^[a-z0-9-]{2,30}$/.test(p.id))return toast('Code court : 2 à 30 lettres ou chiffres, sans espace.',1);
+  if(isNew&&products.some(x=>x.id===p.id))return toast('Ce code court existe déjà.',1);
+  p.packs=p.packs.filter(x=>x[0]||x[1]);
+  if(!p.packs.length)return toast('Ajoute au moins un pack.',1);
+  if(p.packs.some(x=>!x[0]||!(x[1]>0)))return toast('Chaque pack a besoin d\'un nom et d\'un prix.',1);
+  if(p.kind==='wallet'&&!(p.nets&&p.nets.length))return toast('Choisis au moins un réseau.',1);
+  const row={name:p.name,cat:p.cat,kind:p.kind,ico:p.ico,color:p.color,nets:p.nets,tags:p.tags,note:p.note||null,sort:p.sort,packs:p.packs,updated_at:new Date().toISOString()};
+  const b=$('#esave');b.disabled=true;
+  try{
+    let r;
+    if(isNew)r=await api('/rest/v1/products',{method:'POST',body:JSON.stringify({id:p.id,hot:false,active:true,...row})});
+    else r=await api('/rest/v1/products?id=eq.'+encodeURIComponent(p.id),{method:'PATCH',body:JSON.stringify(row)});
+    if(!r||!r.length)throw new Error('Non autorisé');
+    const saved=r[0];if(isNew)products.push(saved);else products[products.findIndex(x=>x.id===p.id)]=saved;
+    products.sort((a,b)=>a.sort-b.sort||a.name.localeCompare(b.name));
+    closeEd();render();toast('Enregistré, déjà visible sur le site');
+  }catch(e){toast(e.message,1)}
+  b.disabled=false;
+});
+
+function adjPlan(){
+  const c=$('#ac').value,pct=Number($('#ap').value),step=Number($('#ar').value);
+  if(!pct)return null;
+  const L=products.filter(p=>!c||p.cat===c);
+  return {pct,L,f:x=>Math.max(step,Math.round(x*(1+pct/100)/step)*step)};
+}
+function adjPreview(){const a=adjPlan();if(!a){$('#aprev').textContent='';return}
+  const ex=a.L.find(p=>p.packs&&p.packs.length);
+  $('#aprev').textContent=`${a.L.length} produits seront changés.`+(ex?` Exemple : ${ex.name}, ${ex.packs[0][0]} passe de ${G(ex.packs[0][1])} à ${G(a.f(ex.packs[0][1]))}.`:'');}
+['#ac','#ap','#ar'].forEach(s=>$(s).addEventListener('input',adjPreview));
+$('#ago').addEventListener('click',async()=>{
+  const a=adjPlan();if(!a)return toast('Indique un pourcentage.',1);
+  const b=$('#ago');b.disabled=true;let n=0;
+  try{for(const p of a.L){const packs=(p.packs||[]).map(x=>[x[0],a.f(Number(x[1]))]);
+      const r=await api('/rest/v1/products?id=eq.'+encodeURIComponent(p.id),{method:'PATCH',body:JSON.stringify({packs,updated_at:new Date().toISOString()})});
+      if(!r||!r.length)throw new Error('Non autorisé');p.packs=packs;n++}
+    toast(`${n} produits mis à jour`);$('#ap').value='';adjPreview();render()}
+  catch(e){toast(`${n} produits faits, puis erreur : ${e.message}`,1)}
+  b.disabled=false;
+});
+
+$('#pwb').addEventListener('click',()=>{$('#pwerr').textContent='';$('#pw1').value=$('#pw2').value='';$('#ov').classList.add('on');$('#pws').classList.add('on')});
+$('#pwx').addEventListener('click',closeEd);
+$('#pwgo').addEventListener('click',async()=>{
+  const a=$('#pw1').value,b=$('#pw2').value;
+  if(a.length<8)return $('#pwerr').textContent='8 caractères minimum.';
+  if(a!==b)return $('#pwerr').textContent='Les deux mots de passe ne sont pas pareils.';
+  try{if(Date.now()>S.exp)await refresh();
+    const r=await fetch(C.SUPABASE_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:C.SUPABASE_KEY,Authorization:'Bearer '+S.token,'Content-Type':'application/json'},body:JSON.stringify({password:a})});
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.msg||j.message||'Erreur')}
+    closeEd();toast('Mot de passe changé')}catch(e){$('#pwerr').textContent=e.message}
+});
+
+if(!C.SUPABASE_URL){$('#lerr').textContent='config.js manquant à côté de admin.html.'}
+else{S=store.get();if(S)start()}
+}
+</script>
+</body>
+</html>

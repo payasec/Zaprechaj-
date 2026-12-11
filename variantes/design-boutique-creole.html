@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ZapRechaj</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@500;600;700&display=swap">
+<style>
+/* VOICE  a local shop counter, product-first, Kreyòl
+   IDEA   the recharge kiosk / lottery-stand board: tiles, prices, one counter
+   PICTURE the product wall itself: bold monogram tiles in each game's colour
+   COLOUR white, Haiti blue #0033a0, Haiti red #d21034, zap yellow #ffd400
+   TYPE   Barlow Condensed 800 + Barlow
+   LAYOUT top bar + search, category strip, popular row, tile wall; product opens as its own page */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101216);--soft:light-dark(#f3f4f7,#1a1d24);--ink:light-dark(#111318,#eef0f4);--mut:light-dark(#5d6270,#a5abb8);--line:light-dark(#e3e5ea,#2a2e38);--blue:#0033a0;--red:#d21034;--zap:#ffd400;--ok:#14894a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;line-height:1.05;margin:0;letter-spacing:.01em}
+button,input,select{font:inherit}
+a{color:inherit}
+.in{max-width:1180px;margin:0 auto;padding:0 max(16px,4vw)}
+:focus-visible{outline:3px solid var(--zap);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;position:sticky;top:0;z-index:20}
+.top .in{display:flex;align-items:center;gap:14px;padding-block:10px}
+.logo{display:flex;align-items:center;gap:7px;text-decoration:none;font-family:"Barlow Condensed";font-weight:800;font-size:26px;flex:none}
+.logo b{color:var(--zap)}
+.sr{flex:1;display:flex;background:#fff;border-radius:8px;overflow:hidden;max-width:520px}
+.sr input{flex:1;border:0;padding:0 12px;min-height:42px;font-size:16px;color:#111;background:#fff}
+.sr input:focus-visible{outline:none}
+.wa{flex:none;display:inline-flex;align-items:center;gap:6px;background:#25d366;color:#06301a;font-weight:700;text-decoration:none;border-radius:8px;padding:0 14px;min-height:42px}
+.cats{background:var(--bg);border-bottom:1px solid var(--line)}
+.cats .in{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.cat{flex:none;border:0;background:none;color:var(--mut);font-weight:700;padding:14px 10px 11px;border-bottom:3px solid transparent;cursor:pointer;min-height:44px}
+.cat[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--red)}
+@media(max-width:620px){.top .in{flex-wrap:wrap}.sr{order:3;flex-basis:100%;max-width:none}.wa{margin-left:auto}}
+</style>
+<header class="top"><div class="in">
+  <a class="logo" href="#"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#ffd400"/><path d="M18 4 8 18h7l-2 10 11-15h-7z" fill="#0033a0"/></svg>Zap<b>Rechaj</b></a>
+  <form class="sr" id="sf" role="search"><input id="q" type="search" placeholder="Chèche yon jwèt, yon kat…" aria-label="Chèche"></form>
+  <a class="wa walink" href="#">WhatsApp</a>
+</div></header>
+<nav class="cats" aria-label="Kategori"><div class="in" id="cats"></div></nav>
+
+<style>
+.ban{background:var(--red);color:#fff}
+.ban .in{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;padding-block:12px}
+.ban p{margin:0;font-weight:600}
+.ban strong{font-family:"Barlow Condensed";font-size:22px;font-weight:800;margin-right:6px}
+</style>
+<div class="ban" id="pban" hidden><div class="in"><p id="promot"></p></div></div>
+
+<style>
+.sec{padding:22px 0 8px}
+.sec h2{font-size:26px;margin-bottom:12px;display:flex;align-items:baseline;gap:10px}
+.sec h2 small{font:600 14px Barlow;color:var(--mut)}
+.row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.row .t{flex:0 0 150px;scroll-snap-align:start}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 12px}
+.t{border:0;background:none;padding:0;text-align:left;cursor:pointer;color:var(--ink)}
+.ic{position:relative;aspect-ratio:1;border-radius:14px;background:var(--c);display:grid;place-items:center;overflow:hidden}
+.ic::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 10px,transparent 10px 20px)}
+.ic span{position:relative;z-index:1;font-family:"Barlow Condensed";font-weight:800;color:var(--tc,#fff);font-size:clamp(30px,7vw,44px);letter-spacing:.02em;text-align:center;line-height:.95;padding:0 6px}
+.ic i{position:absolute;z-index:1;left:8px;bottom:8px;font:700 12px Barlow;font-style:normal;background:rgba(0,0,0,.45);color:#fff;padding:2px 7px;border-radius:5px}
+.ic em{position:absolute;z-index:1;top:8px;right:8px;font:700 12px Barlow;font-style:normal;background:var(--zap);color:#111;padding:2px 7px;border-radius:5px}
+.t:hover .ic{filter:brightness(1.08)}
+.tn{display:block;font-weight:700;margin-top:7px;line-height:1.2}
+.tp{display:block;color:var(--mut);font-size:14px;white-space:nowrap}
+.empty{color:var(--mut)}
+@media(max-width:480px){.wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}.row .t{flex-basis:112px}.ic span{font-size:26px}.tn{font-size:14px}.tp{font-size:13px}.ic i{font-size:11px}}
+</style>
+<main class="in">
+  <section class="sec" id="popsec"><h2>Pi popilè</h2><div class="row" id="pop"></div></section>
+  <section class="sec"><h2 id="wt">Tout pwodwi <small id="wc"></small></h2><div class="wall" id="wall"></div></section>
+</main>
+
+<style>
+.how{margin-top:28px;background:var(--soft);border-top:1px solid var(--line)}
+.how .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding-block:26px}
+.how h2{font-size:24px;margin-bottom:10px}
+.how ol{margin:0;padding-left:20px}
+.how li{margin-bottom:6px}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+details p{margin:6px 0 0;color:var(--mut)}
+.mine{display:grid;gap:8px;margin-top:4px}
+.ord{display:flex;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.ord b{white-space:nowrap}
+@media(max-width:720px){.how .in{grid-template-columns:1fr}}
+</style>
+<section class="how" id="aid"><div class="in">
+  <div>
+    <h2>Kijan l mache</h2>
+    <ol>
+      <li>Chwazi pwodwi a, mete ID ou oswa nimewo a.</li>
+      <li>Chwazi pake a, peye ak MonCash oswa NatCash.</li>
+      <li>Nou konfime sou WhatsApp epi nou livre.</li>
+    </ol>
+    <h2 style="margin-top:22px">Kòmand ou yo</h2>
+    <div class="mine" id="mine"></div>
+  </div>
+  <div>
+    <h2>Kesyon</h2>
+    <details><summary>Konbyen tan pou m resevwa?</summary><p>Anjeneral kèk minit apre nou konfime peman an. Si l pran plis pase 30 minit, ekri nou ak nimewo kòmand lan.</p></details>
+    <details><summary>Si m mete yon move ID?</summary><p>Tcheke ID a byen anvan ou peye. Si dyaman yo ale sou lòt kont, jwèt la pa remèt yo.</p></details>
+    <details><summary>Èske nou mande modpas mwen?</summary><p>Non, janm. Pa bay pèsonn modpas ou, menm nou.</p></details>
+    <details><summary>Kat Apple oswa Google Play mwen pa mache</summary><p>Kat la dwe soti nan menm peyi ak kont ou. Kat nou yo se kat Etazini: kont ou dwe sou Etazini.</p></details>
+    <details><summary>USDT ak Bitcoin</summary><p>Pou moun 18 an monte sèlman, ak yon pyès idantite nan premye kòmand lan. Tcheke rezo a byen: si ou voye sou move rezo, li pèdi.</p></details>
+    <details><summary>Mwen poko gen 18 an</summary><p>Mande paran ou otorizasyon anvan ou peye. Nou pa ranbouse sa ki deja livre.</p></details>
+  </div>
+</div></section>
+
+<style>
+.ft{background:var(--blue);color:#d7def5;font-size:14px}
+.ft .in{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center;padding-block:18px}
+.ft a{color:#fff;font-weight:700}
+</style>
+<footer class="ft"><div class="in">
+  <span>ZapRechaj · Ayiti · <a class="walink" id="wanum" href="#">WhatsApp</a></span>
+  <span>Mak yo site isit yo se pou mèt yo.</span>
+</div></footer>
+
+<style>
+.pg{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;display:none}
+.pg.on{display:block}
+.pgh{position:sticky;top:0;z-index:2;background:var(--c);color:var(--tc,#fff)}
+.pgh .in{display:flex;align-items:center;gap:12px;padding-block:12px}
+.back{width:44px;height:44px;border:0;border-radius:10px;background:rgba(0,0,0,.18);color:inherit;font-size:22px;cursor:pointer;flex:none}
+.pgh h2{font-size:28px;flex:1}
+.pb{max-width:720px;margin:0 auto;padding:16px max(16px,4vw) 120px}
+.st{margin-top:18px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.st>h3{font-size:19px;background:var(--soft);padding:10px 14px;display:flex;gap:10px;align-items:center}
+.st>h3 span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-size:15px}
+.sb{padding:14px}
+.note{color:var(--mut);font-size:14px;margin:0 0 10px}
+.fld{display:flex;gap:8px}
+.fld input,.sel{flex:1;width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}
+.ghost{flex:none;min-height:48px;padding:0 14px;border-radius:10px;border:1.5px solid var(--blue);background:none;color:var(--ink);font-weight:700;cursor:pointer}
+.msg{font-size:14px;margin-top:6px;min-height:20px}
+.msg.good{color:var(--ok)}.msg.bad{color:var(--red)}
+.pks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pk{border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px;text-align:left;cursor:pointer;min-height:62px}
+.pk b{display:block;line-height:1.2}
+.pk span{color:var(--red);font-weight:700;white-space:nowrap}
+.pk[aria-pressed=true]{border-color:var(--blue);background:light-dark(#eef2fb,#16223f)}
+.lb{display:block;font-weight:700;margin:12px 0 6px}
+.adult{display:flex;gap:10px;align-items:flex-start;margin-top:12px}
+.adult input{width:22px;height:22px;flex:none}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--bg);border-top:1px solid var(--line)}
+.bar .row2{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px max(16px,4vw)}
+.bar .tot{flex:1;line-height:1.2}
+.bar .tot small{display:block;color:var(--mut);font-size:13px}
+.bar .tot b{font-family:"Barlow Condensed";font-size:26px;white-space:nowrap}
+.go{border:0;border-radius:10px;background:#25d366;color:#06301a;font-weight:700;min-height:50px;padding:0 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.done{text-align:center;padding-top:30px}
+.done h3{font-size:30px;margin:10px 0 6px}
+.rcp{margin:16px auto;max-width:380px;border:1px dashed var(--line);border-radius:10px;padding:12px 14px;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.rcp b{text-align:right}
+</style>
+<div class="pg" id="pg" role="dialog" aria-modal="true" aria-labelledby="pt">
+  <div class="pgh"><div class="in"><button class="back" id="back" aria-label="Retounen">←</button><h2 id="pt"></h2></div></div>
+  <div id="pbody"></div>
+</div>
+
+<script>
+{
+// ===== A REMPLIR =====
+// Ton numéro WhatsApp Business : 509 + 8 chiffres, sans espace ni +
+const WHATSAPP='50900000000';
+// Promo affichée en haut ('' pour la cacher)
+const PROMO='';
+// Tes prix : dans la liste P, chaque pack est [nom, prix en gourdes]
+// =====================
+const P=[
+{id:'ff',n:'Free Fire',a:'FREE\nFIRE',cat:'jeu',k:'id',c:'#e8590c',pop:1,tag:'diamants dyaman garena booyah',packs:[['100+10 dyaman',155],['310+31 dyaman',470],['520+52 dyaman',780],['1060+106 dyaman',1500],['2180+218 dyaman',3050],['5600+560 dyaman',7100],['Abònman semèn',390],['Abònman mwa',1650],['Booyah Pass',490],['Level Up Pass',990]]},
+{id:'tt',n:'Coins TikTok',a:'TIK\nTOK',cat:'tiktok',k:'code',c:'#111318',pop:1,tag:'tiktok coins live kado',note:'Ou resevwa yon kat Google Play oswa Apple, epi ou achte coins yo nan app TikTok la. Kont ou an sekirite.',packs:[['Google Play 5 $',720],['Google Play 10 $',1420],['Google Play 25 $',3500],['Apple 5 $',720],['Apple 10 $',1420],['Apple 25 $',3500]]},
+{id:'dg',n:'Digicel',a:'DIGI\nCEL',cat:'tel',k:'phone',c:'#e4002b',pop:1,tag:'rechaj minit data',packs:[['Rechaj 100 G',105],['Rechaj 250 G',260],['Rechaj 500 G',515],['Rechaj 1 000 G',1025]]},
+{id:'nc',n:'Natcom',a:'NAT\nCOM',cat:'tel',k:'phone',c:'#00843d',pop:1,tag:'rechaj minit data',packs:[['Rechaj 100 G',105],['Rechaj 250 G',260],['Rechaj 500 G',515],['Rechaj 1 000 G',1025]]},
+{id:'pubg',n:'PUBG Mobile',a:'PUBG',cat:'jeu',k:'id',c:'#f2a900',tc:'#1c1300',pop:1,tag:'uc royale pass',packs:[['60 UC',150],['325 UC',720],['660 UC',1400],['1800 UC',3600]]},
+{id:'cod',n:'Call of Duty Mobile',a:'COD',cat:'jeu',k:'id',c:'#3d4a2c',tag:'cp battle pass',packs:[['80 CP',160],['420 CP',780],['880 CP',1550],['2400 CP',4000]]},
+{id:'bs',n:'Blood Strike',a:'BLOOD\nSTRIKE',cat:'jeu',k:'id',c:'#a3122a',tag:'golds',packs:[['100 Golds',150],['500 Golds',720],['1000 Golds',1400]]},
+{id:'rbx',n:'Roblox',a:'RBX',cat:'jeu',k:'code',c:'#2b2d31',tag:'robux',packs:[['Kat 10 $ · 800 Robux',1450],['Kat 25 $ · 2000 Robux',3550]]},
+{id:'ef',n:'eFootball',a:'eFOOT',cat:'jeu',k:'id',c:'#0a3d91',tag:'pieces coins foot',packs:[['130 pyès',190],['550 pyès',760],['1040 pyès',1400]]},
+{id:'fc',n:'EA FC Mobile',a:'FC',cat:'jeu',k:'id',c:'#0b6e4f',tag:'fc points foot fifa',packs:[['100 FC Points',160],['500 FC Points',760],['1070 FC Points',1500]]},
+{id:'sc',n:'Clash · Brawl Stars',a:'GEM',cat:'jeu',k:'email',c:'#5b34c4',tag:'gemmes supercell clash royale',packs:[['80 jèm',150],['500 jèm',720],['1200 jèm',1450]]},
+{id:'fn',n:'Fortnite',a:'V-BUCKS',cat:'jeu',k:'code',c:'#2a64c9',tag:'vbucks',packs:[['1000 V-Bucks',1300],['2800 V-Bucks',3300]]},
+{id:'gp',n:'Google Play',a:'GOOGLE\nPLAY',cat:'kat',k:'code',c:'#01875f',tag:'kat kado android',packs:[['Kat 5 $',720],['Kat 10 $',1420],['Kat 25 $',3500],['Kat 50 $',6950]]},
+{id:'ap',n:'Apple / iTunes',a:'APPLE',cat:'kat',k:'code',c:'#1d1d1f',tag:'kat kado iphone app store',packs:[['Kat 5 $',720],['Kat 10 $',1420],['Kat 25 $',3500],['Kat 50 $',6950]]},
+{id:'ps',n:'PlayStation',a:'PSN',cat:'kat',k:'code',c:'#0050d4',tag:'ps5 ps4',packs:[['Kat 10 $',1450],['Kat 25 $',3600],['Kat 50 $',7100]]},
+{id:'stm',n:'Steam',a:'STEAM',cat:'kat',k:'code',c:'#1b2838',tag:'pc',packs:[['Kat 10 $',1450],['Kat 20 $',2880],['Kat 50 $',7100]]},
+{id:'nf',n:'Netflix',a:'NETFLIX',cat:'kat',k:'code',c:'#b20710',tag:'fim seri',packs:[['Kat 15 $',2150],['Kat 30 $',4250]]},
+{id:'ic',n:'Espas iCloud',a:'iCLOUD',cat:'espas',k:'code',c:'#3478f6',tag:'icloud apple foto',note:'Yon kat Apple: lajan an peye abònman iCloud+ ou (50 Go, 200 Go, 2 To). Dire yo apeprè, selon pri plan ou.',packs:[['Kat 3 $ · ~3 mwa 50 Go',450],['Kat 10 $ · ~3 mwa 200 Go',1420],['Kat 25 $ · ~8 mwa 200 Go',3500],['Kat 50 $ · ~5 mwa 2 To',6950]]},
+{id:'g1',n:'Google One',a:'GOOGLE\nONE',cat:'espas',k:'code',c:'#1a73e8',tag:'drive foto',note:'Yon kat Google Play: lajan an peye abònman Google One ou.',packs:[['Kat 5 $',720],['Kat 10 $',1420],['Kat 25 $',3500]]},
+{id:'usdt',n:'USDT',a:'USDT',cat:'kripto',k:'wallet',c:'#1f8f6c',nets:['TRC20','BEP20'],tag:'tether kripto crypto',note:'To jodi a: 1 USDT = 138 G. Pou moun 18 an monte, ak pyès idantite nan premye kòmand lan.',packs:[['10 USDT',1380],['25 USDT',3450],['50 USDT',6900],['100 USDT',13800]]},
+{id:'btc',n:'Bitcoin',a:'BTC',cat:'kripto',k:'wallet',c:'#f7931a',tc:'#2a1600',nets:['Bitcoin'],tag:'kripto crypto',note:'Montan an dola, konvèti an BTC ak pri moman an. Pou moun 18 an monte, ak pyès idantite.',packs:[['10 $ BTC',1400],['25 $ BTC',3500],['50 $ BTC',7000],['100 $ BTC',14000]]}
+];
+const CATS=[['tout','Tout'],['jeu','Jwèt'],['tiktok','TikTok'],['tel','Rechaj telefòn'],['kat','Kat kado'],['espas','Espas iCloud'],['kripto','Kripto']];
+const ADDR={TRC20:v=>/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(v),BEP20:v=>/^0x[0-9a-fA-F]{40}$/.test(v),Bitcoin:v=>/^(bc1[0-9a-z]{25,60}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$/.test(v)};
+const D8=v=>/^\d{8}$/.test(v.replace(/\s/g,''));
+const F={
+ id:{l:'ID jwè a',ph:'Egz. 1234567890',im:'numeric',ok:v=>/^\d{6,12}$/.test(v),e:'ID a dwe gen 6 a 12 chif.'},
+ phone:{l:'Nimewo pou rechaje',ph:'Egz. 3712 3456',im:'tel',ok:D8,e:'Mete 8 chif nimewo a.'},
+ email:{l:'Imèl Supercell ID ou',ph:'non@egzanp.com',im:'email',ok:v=>/^\S+@\S+\.\S+$/.test(v),e:'Imèl la pa bon.'},
+ wallet:{l:'Adrès wallet ou',ph:'Kole adrès la isit',im:'text',ok:v=>ADDR[net](v),e:'Adrès la pa mache ak rezo sa a. Tcheke l byen.'},
+ code:{l:'WhatsApp ou (pou resevwa kòd la)',ph:'Egz. 3712 3456',im:'tel',ok:D8,e:'Mete 8 chif WhatsApp ou.'}};
+const KIND={id:'Pa ID',code:'Kòd',phone:'Pa nimewo',email:'Supercell ID',wallet:'Wallet'};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G=n=>n.toLocaleString('fr-FR').replace(/ | /g,' ')+' G';
+let cat='tout',q='',cur=null,pk=0,net='',method='MonCash';
+const tile=p=>`<button class="t" data-id="${p.id}"><span class="ic" style="--c:${p.c};--tc:${p.tc||'#fff'}"><span>${p.a.replace('\n','<br>')}</span><i>${KIND[p.k]}</i>${p.pop&&p.id==='ff'?'<em>Top</em>':''}</span><span class="tn">${p.n}</span><span class="tp">apati ${G(Math.min(...p.packs.map(x=>x[1])))}</span></button>`;
+function cats(){$('#cats').innerHTML=CATS.map(([k,l])=>`<button class="cat" data-k="${k}" aria-pressed="${k===cat}">${l}</button>`).join('')}
+function wall(){
+  const L=P.filter(p=>(cat==='tout'||p.cat===cat)&&(p.n+' '+p.tag).toLowerCase().includes(q));
+  $('#wall').innerHTML=L.length?L.map(tile).join(''):'<p class="empty">Nou pa jwenn sa. Ekri nou sou WhatsApp, n ap chèche l pou ou.</p>';
+  $('#wt').firstChild.textContent=(cat==='tout'?'Tout pwodwi':CATS.find(c=>c[0]===cat)[1])+' ';
+  $('#wc').textContent=L.length+' pwodwi';
+  $('#popsec').hidden=cat!=='tout'||!!q;
+}
+$('#pop').innerHTML=P.filter(p=>p.pop).map(tile).join('');
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)return;cat=b.dataset.k;cats();wall()});
+$('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();if(q){cat='tout';cats()}wall()});
+$('#sf').addEventListener('submit',e=>{e.preventDefault();$('#wall').scrollIntoView({behavior:'smooth'})});
+
+let orders=[];try{orders=JSON.parse(localStorage.getItem('zr-orders')||'[]')}catch(e){orders=[]}
+function mine(){$('#mine').innerHTML=orders.length?orders.slice(0,4).map(o=>`<div class="ord"><span>${esc(o.n)} · ${esc(o.p)} · ${esc(o.k)}</span><b>${G(o.a)}</b></div>`).join(''):'<p class="note">Ou poko gen kòmand.</p>'}
+
+const pg=$('#pg'),body=$('#pbody');
+function open(id){
+  cur=P.find(p=>p.id===id);if(!cur)return;
+  pk=0;net=cur.nets?cur.nets[0]:'';method='MonCash';
+  pg.style.setProperty('--c',cur.c);pg.style.setProperty('--tc',cur.tc||'#fff');
+  $('#pt').textContent=cur.n;form();pg.classList.add('on');document.body.style.overflow='hidden';pg.scrollTop=0;
+}
+function close(){pg.classList.remove('on');document.body.style.overflow=''}
+function form(){
+  const f=F[cur.k],p=cur.packs[pk];
+  body.innerHTML=`<div class="pb">
+  ${cur.note?`<p class="note">${cur.note}</p>`:''}
+  <div class="st"><h3><span>1</span>${f.l}</h3><div class="sb">
+    ${cur.nets&&cur.nets.length>1?`<div class="pks" style="margin-bottom:10px">${cur.nets.map(n=>`<button class="pk" data-n="${n}" aria-pressed="${n===net}"><b>${n}</b><span style="color:var(--mut)">${n==='TRC20'?'Tron':'BNB Chain'}</span></button>`).join('')}</div>`:''}
+    <div class="fld"><input id="fv" inputmode="${f.im}" placeholder="${f.ph}" autocomplete="off" aria-label="${f.l}">${cur.k==='id'?'<button class="ghost" id="ver">Tcheke</button>':''}</div>
+    <div class="msg" id="fm"></div></div></div>
+  <div class="st"><h3><span>2</span>Chwazi pake a</h3><div class="sb"><div class="pks">${cur.packs.map((x,i)=>`<button class="pk" data-i="${i}" aria-pressed="${i===pk}"><b>${x[0]}</b><span>${G(x[1])}</span></button>`).join('')}</div></div></div>
+  <div class="st"><h3><span>3</span>Peye ak</h3><div class="sb">
+    <div class="pks">${['MonCash','NatCash'].map(m=>`<button class="pk" data-m="${m}" aria-pressed="${m===method}"><b>${m}</b><span style="color:var(--mut);font-weight:500">Nimewo a vin sou WhatsApp</span></button>`).join('')}</div>
+    <label class="lb" for="src">Kijan ou konnen nou?</label>
+    <select id="src" class="sel"><option value="">Chwazi</option>${['TikTok','Yon zanmi','Tounwa Free Fire','Ajan oswa boutik','WhatsApp','Facebook','Lòt'].map(o=>`<option>${o}</option>`).join('')}</select>
+    <label class="lb" for="promo">Kòd pwomo (si ou genyen)</label>
+    <div class="fld"><input id="promo" placeholder="Egz. KENZO10" autocomplete="off"></div>
+    ${cur.cat==='kripto'?'<label class="adult"><input type="checkbox" id="adult"> Mwen gen 18 an oswa plis, e m dakò montre yon pyès idantite.</label><div class="msg" id="am"></div>':''}
+  </div></div></div>
+  <div class="bar"><div class="row2"><div class="tot"><small id="sk">${esc(p[0])}</small><b id="st">${G(p[1])}</b></div><button class="go" id="go">Kòmande sou WhatsApp</button></div></div>`;
+}
+function upd(){const p=cur.packs[pk];$('#sk').textContent=p[0];$('#st').textContent=G(p[1])}
+function verify(){
+  const v=$('#fv').value.trim(),m=$('#fm');
+  if(!F.id.ok(v)){m.textContent=F.id.e;m.className='msg bad';return false}
+  m.textContent='ID a bon. N ap konfime non jwè a sou WhatsApp anvan nou rechaje.';m.className='msg good';return true;
+}
+function order(){
+  const f=F[cur.k],v=$('#fv').value.trim(),fm=$('#fm');
+  if(!f.ok(v)){fm.textContent=f.e;fm.className='msg bad';$('#fv').focus();$('#fv').scrollIntoView({block:'center'});return}
+  if(cur.k==='id'&&!verify())return;
+  if(cur.cat==='kripto'&&!$('#adult').checked){const a=$('#am');a.textContent='Tcheke bwat la pou kontinye.';a.className='msg bad';return}
+  const p=cur.packs[pk],n='ZR-'+(1000+Math.floor(Math.random()*9000));
+  const L=['Bonjou ZapRechaj, nouvo kòmand '+n,'Pwodwi: '+cur.n,'Pake: '+p[0]];
+  if(cur.nets)L.push('Rezo: '+net);
+  L.push(f.l+': '+v,'Total: '+G(p[1]),'Peman: '+method);
+  const pc=$('#promo').value.trim().toUpperCase(),src=$('#src').value;
+  if(pc)L.push('Kòd pwomo: '+pc);
+  if(src)L.push('Konnen nou pa: '+src);
+  const url='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(L.join('\n'));
+  orders.unshift({n,p:cur.n,k:p[0],a:p[1]});
+  try{localStorage.setItem('zr-orders',JSON.stringify(orders.slice(0,20)))}catch(e){}
+  mine();
+  body.innerHTML=`<div class="pb done"><svg width="64" height="64" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#ffd400"/><path d="M18 4 8 18h7l-2 10 11-15h-7z" fill="#0033a0"/></svg>
+  <h3>Dènye etap: WhatsApp</h3>
+  <p class="note">Voye kòmand ${n} an. N ap reponn ou ak nimewo ${esc(method)} pou peye, epi nou livre.</p>
+  <div class="rcp"><span>Kòmand</span><b>${n}</b><span>${esc(cur.n)}</span><b>${esc(p[0])}</b><span>Total</span><b>${G(p[1])}</b></div>
+  <a class="go" href="${url}" target="_blank" rel="noopener">Voye sou WhatsApp</a>
+  <p style="margin-top:14px"><button class="ghost" id="again">Fè yon lòt kòmand</button></p></div>`;
+}
+body.addEventListener('click',e=>{
+  const pb=e.target.closest('[data-i]');if(pb){pk=+pb.dataset.i;body.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-pressed',b===pb));upd();return}
+  const nb=e.target.closest('[data-n]');if(nb){net=nb.dataset.n;body.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',b===nb));$('#fm').textContent='';return}
+  const mb=e.target.closest('[data-m]');if(mb){method=mb.dataset.m;body.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b===mb));return}
+  if(e.target.id==='ver')verify();
+  if(e.target.id==='go')order();
+  if(e.target.id==='again')form();
+});
+body.addEventListener('input',e=>{if(e.target.id==='fv'){const m=$('#fm');m.textContent='';m.className='msg'}});
+document.addEventListener('click',e=>{const t=e.target.closest('.t');if(t)open(t.dataset.id)});
+$('#back').addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pg.classList.contains('on'))close()});
+const wa='https://wa.me/'+WHATSAPP;
+document.querySelectorAll('.walink').forEach(a=>{a.href=wa;a.target='_blank';a.rel='noopener'});
+$('#wanum').textContent='WhatsApp +'+WHATSAPP.slice(0,3)+' '+WHATSAPP.slice(3,7)+' '+WHATSAPP.slice(7);
+if(PROMO){$('#promot').textContent=PROMO;$('#pban').hidden=false}
+cats();wall();mine();
+}
+</script>
+</body>
+</html>

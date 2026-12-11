@@ -1,0 +1,24 @@
+insert into public.products (id,name,cat,kind,ico,color,nets,tags,note,hot,active,sort,packs) values
+('ff','Free Fire','jeux','id','gem','#ff7a00',null,'diamants garena booyah',null,true,true,10,'[["100+10 diamants",155],["310+31 diamants",470],["520+52 diamants",780],["1060+106 diamants",1500],["2180+218 diamants",3050],["5600+560 diamants",7100],["Abonnement semaine",390],["Abonnement mois",1650],["Booyah Pass",490],["Level Up Pass",990]]'::jsonb),
+('tt','Coins TikTok','tiktok','code','coin','#0e1033',null,'tiktok live cadeaux','Tu reçois une carte Google Play ou Apple, puis tu achètes tes coins dans l''app TikTok.',true,true,20,'[["Google Play 5 $",720],["Google Play 10 $",1420],["Google Play 25 $",3500],["Apple 5 $",720],["Apple 10 $",1420],["Apple 25 $",3500]]'::jsonb),
+('pubg','PUBG Mobile','jeux','id','target','#e09a00',null,'uc royale pass',null,false,true,30,'[["60 UC",150],["325 UC",720],["660 UC",1400],["1800 UC",3600]]'::jsonb),
+('cod','Call of Duty Mobile','jeux','id','target','#3a4a2a',null,'cp battle pass',null,false,true,40,'[["80 CP",160],["420 CP",780],["880 CP",1550],["2400 CP",4000]]'::jsonb),
+('dg','Digicel','tel','phone','phone','#e4002b',null,'recharge carte minutes data',null,false,true,50,'[["Recharge 100 G",105],["Recharge 250 G",260],["Recharge 500 G",515],["Recharge 1000 G",1025]]'::jsonb),
+('nc','Natcom','tel','phone','phone','#00843d',null,'recharge carte minutes data',null,false,true,60,'[["Recharge 100 G",105],["Recharge 250 G",260],["Recharge 500 G",515],["Recharge 1000 G",1025]]'::jsonb),
+('rbx','Roblox','jeux','code','cube','#3b3f46',null,'robux',null,false,true,70,'[["Carte 10 $ · 800 Robux",1450],["Carte 25 $ · 2000 Robux",3550]]'::jsonb),
+('bs','Blood Strike','jeux','id','target','#b3122e',null,'golds',null,false,true,80,'[["100 Golds",150],["500 Golds",720],["1000 Golds",1400]]'::jsonb),
+('ef','eFootball','jeux','id','ball','#0a3d91',null,'pieces coins foot',null,false,true,90,'[["130 pièces",190],["550 pièces",760],["1040 pièces",1400]]'::jsonb),
+('fc','EA FC Mobile','jeux','id','ball','#0b7a55',null,'fc points foot fifa',null,false,true,100,'[["100 FC Points",160],["500 FC Points",760],["1070 FC Points",1500]]'::jsonb),
+('sc','Clash · Brawl Stars','jeux','email','gem','#6b3fd1',null,'gemmes supercell clash of clans royale',null,false,true,110,'[["80 gemmes",150],["500 gemmes",720],["1200 gemmes",1450]]'::jsonb),
+('fn','Fortnite','jeux','code','cube','#2a6cd6',null,'v-bucks vbucks',null,false,true,120,'[["1000 V-Bucks",1300],["2800 V-Bucks",3300]]'::jsonb),
+('gp','Google Play','cartes','code','card','#01875f',null,'carte cadeau android',null,false,true,130,'[["Carte 5 $",720],["Carte 10 $",1420],["Carte 25 $",3500],["Carte 50 $",6950]]'::jsonb),
+('ap','Apple / iTunes','cartes','code','card','#1c1c1e',null,'carte cadeau iphone app store',null,false,true,140,'[["Carte 5 $",720],["Carte 10 $",1420],["Carte 25 $",3500],["Carte 50 $",6950]]'::jsonb),
+('ps','PlayStation','cartes','code','card','#0050d4',null,'psn ps5 ps4',null,false,true,150,'[["Carte 10 $",1450],["Carte 25 $",3600],["Carte 50 $",7100]]'::jsonb),
+('stm','Steam','cartes','code','card','#1b2838',null,'pc jeux',null,false,true,160,'[["Carte 10 $",1450],["Carte 20 $",2880],["Carte 50 $",7100]]'::jsonb),
+('nf','Netflix','cartes','code','card','#c4101a',null,'films series abonnement',null,false,true,170,'[["Carte 15 $",2150],["Carte 30 $",4250]]'::jsonb),
+('ic','Stockage iCloud','stock','code','cloud','#1f3cff',null,'icloud apple espace photos','Carte Apple : son solde paie iCloud+. Durées données environ, selon le prix de ton plan.',false,true,180,'[["Carte 3 $ · ~3 mois de 50 Go",450],["Carte 10 $ · ~3 mois de 200 Go",1420],["Carte 25 $ · ~8 mois de 200 Go",3500],["Carte 50 $ · ~5 mois de 2 To",6950]]'::jsonb),
+('usdt','USDT','crypto','wallet','usdt','#26a17b',array['TRC20','BEP20'],'tether crypto dollar stablecoin','Taux du jour : 1 USDT = 138 G. Réservé aux 18 ans et plus, pièce d''identité demandée à la première commande.',false,true,190,'[["10 USDT",1380],["25 USDT",3450],["50 USDT",6900],["100 USDT",13800]]'::jsonb),
+('btc','Bitcoin','crypto','wallet','btc','#f7931a',array['Bitcoin'],'btc crypto','Montant en dollars, converti en BTC au cours du moment. Réservé aux 18 ans et plus, pièce d''identité demandée à la première commande.',false,true,200,'[["10 $ de BTC",1400],["25 $ de BTC",3500],["50 $ de BTC",7000],["100 $ de BTC",14000]]'::jsonb),
+('g1','Google One','stock','code','cloud','#01875f',null,'stockage google drive photos','Carte Google Play : son solde paie l''abonnement Google One.',false,true,210,'[["Carte 5 $",720],["Carte 10 $",1420],["Carte 25 $",3500]]'::jsonb)
+on conflict (id) do nothing;
+insert into public.settings (id,whatsapp,promo) values (1,'50946897110','') on conflict (id) do nothing;

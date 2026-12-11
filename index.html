@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ZapRechaj</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap">
+<style>
+/* VOICE  occasion: a lively shop for young gamers, fast and trustworthy
+   IDEA   a top-up receipt struck by lightning: pay, zap, delivered
+   PICTURE a big phone showing a delivered order, crossed by a yellow bolt
+   COLOUR cobalt #1f3cff ground, zap yellow #ffdf2b, signal red #ff3b30, white
+   TYPE   Archivo 900 display + Archivo 500 text
+   LAYOUT laptop: title + search left, phone right on the blue band; phone: title, phone, search */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f2e);--ink:light-dark(#0e1033,#f1f2ff);--mut:light-dark(#4b5078,#b9bde3);--card:light-dark(#f2f4ff,#151a47);--line:light-dark(#dde1f6,#283070);--blue:#1f3cff;--deep:#1129c9;--zap:#ffdf2b;--red:#ff3b30;--ok:#12a150}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4vw,40px)}
+a{color:inherit}
+button,input{font:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:14px;border:0;background:var(--zap);color:#0e1033;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--zap);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;background:var(--blue);color:#fff;padding:10px max(5vw,16px)}
+.nav .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:22px;text-decoration:none;letter-spacing:-.02em}
+.logo span{color:var(--zap)}
+.links{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.links a{padding:8px 12px;border-radius:10px;text-decoration:none;font-size:15px}
+.links a:hover{background:rgba(255,255,255,.14)}
+@media(max-width:760px){.links{display:none}.nav .btn{margin-left:auto}}
+</style>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="#top" aria-label="ZapRechaj accueil"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffdf2b"/><path d="M18 4 8 18h7l-2 10 11-15h-7z" fill="#0e1033"/></svg>Zap<span>Rechaj</span></a>
+  <div class="links">
+    <a href="#catalogue" data-cat="jeux">Jeux</a>
+    <a href="#catalogue" data-cat="tiktok">TikTok</a>
+    <a href="#catalogue" data-cat="tel">Recharges</a>
+    <a href="#catalogue" data-cat="cartes">Cartes cadeaux</a>
+    <a href="#catalogue" data-cat="stock">iCloud</a>
+    <a href="#catalogue" data-cat="crypto">Crypto</a>
+    <a href="#aide">Aide</a>
+  </div>
+  <a class="btn walink" href="#aide">WhatsApp</a>
+</div></nav>
+
+<style>
+.hero{background:var(--blue);color:#fff;padding-top:clamp(20px,3vw,40px);padding-bottom:0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:end}
+.hero h1{font-size:clamp(38px,6vw,64px)}
+.hero h1 em{font-style:normal;background:var(--zap);color:#0e1033;padding:0 .12em;border-radius:8px}
+.hero p.lead{font-size:18px;max-width:34em;margin:16px 0 22px;color:#e4e8ff}
+.search{display:flex;gap:8px;background:#fff;border-radius:16px;padding:6px;max-width:520px}
+.search input{flex:1;border:0;padding:0 12px;font-size:16px;color:#0e1033;background:transparent;min-height:44px}
+.search input:focus-visible{outline:none}
+.trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 clamp(28px,4vw,56px);max-width:600px}
+.trust div{border-top:2px solid var(--zap);padding-top:8px;font-size:15px;color:#e4e8ff}
+.trust b{display:block;color:#fff;font-size:17px}
+.pic{align-self:end}
+.pic svg{display:block;width:100%;height:auto;max-height:440px}
+.bolt{animation:zap 3s ease-in-out infinite}
+@keyframes zap{0%,86%,100%{opacity:1}90%{opacity:.35}94%{opacity:1}}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.pic{order:2;max-width:360px;margin:0 auto;width:100%}.trust{grid-template-columns:1fr;gap:8px}}
+</style>
+<header class="band hero" id="top"><div class="wrap">
+  <div>
+    <h1>Diamants, coins et recharges en <em>un zap</em></h1>
+    <p class="lead">Free Fire, PUBG, Call of Duty, TikTok, Digicel, Natcom, cartes cadeaux, stockage iCloud, USDT et Bitcoin. Tu commandes ici, tu paies avec MonCash ou NatCash, et on te livre vite, confirmé sur WhatsApp.</p>
+    <form class="search" id="sform" role="search">
+      <input id="q" type="search" placeholder="Cherche un jeu ou une carte" aria-label="Chercher un produit">
+      <button class="btn" type="submit">Chercher</button>
+    </form>
+    <div class="trust">
+      <div><b>Livraison rapide</b>confirmée sur WhatsApp</div>
+      <div><b>MonCash · NatCash</b>paiement local en gourdes</div>
+      <div><b>Support WhatsApp</b>une vraie personne répond</div>
+    </div>
+  </div>
+  <div class="pic" aria-hidden="true">
+    <svg viewBox="0 0 420 400">
+      <defs><linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef1ff"/></linearGradient></defs>
+      <path class="bolt" d="M250 0 120 190h80l-40 210 190-250h-90l60-150z" fill="#ffdf2b"/>
+      <path d="M250 0 230 0 100 190h20z" fill="#fff6a8" opacity=".8"/>
+      <rect x="112" y="40" width="208" height="380" rx="36" fill="#0e1033"/>
+      <rect x="124" y="56" width="184" height="364" rx="26" fill="url(#scr)"/>
+      <rect x="186" y="64" width="60" height="8" rx="4" fill="#0e1033"/>
+      <text x="142" y="104" font-family="Archivo" font-weight="900" font-size="17" fill="#1f3cff">ZapRechaj</text>
+      <circle cx="216" cy="168" r="44" fill="#e6fff0"/>
+      <path d="M196 168l14 14 26-28" fill="none" stroke="#12a150" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="216" y="248" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="34" fill="#0e1033">+1166</text>
+      <text x="216" y="272" text-anchor="middle" font-family="Archivo" font-weight="500" font-size="15" fill="#4b5078">diamants livrés</text>
+      <rect x="142" y="292" width="148" height="1.5" fill="#dde1f6"/>
+      <text x="142" y="318" font-family="Archivo" font-size="13" fill="#4b5078">Commande</text>
+      <text x="290" y="318" text-anchor="end" font-family="Archivo" font-weight="700" font-size="13" fill="#0e1033">ZR-4821</text>
+      <text x="142" y="340" font-family="Archivo" font-size="13" fill="#4b5078">Payé avec</text>
+      <text x="290" y="340" text-anchor="end" font-family="Archivo" font-weight="700" font-size="13" fill="#0e1033">MonCash</text>
+      <rect x="142" y="360" width="148" height="40" rx="12" fill="#1f3cff"/>
+      <text x="216" y="385" text-anchor="middle" font-family="Archivo" font-weight="700" font-size="14" fill="#fff">Livré en 1 min</text>
+      <g fill="#ffdf2b" stroke="#0e1033" stroke-width="3"><circle cx="70" cy="300" r="26"/><circle cx="360" cy="250" r="20"/><circle cx="350" cy="90" r="14"/></g>
+      <g fill="#0e1033"><path d="M64 290h12l-4 8h6l-12 14 3-10h-6z"/><path d="M355 242h9l-3 6h5l-9 11 2-8h-5z"/></g>
+    </svg>
+  </div>
+</div></header>
+
+<style>
+.promo{background:var(--zap);color:#0e1033;padding:14px max(5vw,16px)}
+.promo .wrap{display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.promo b{font-size:19px;font-weight:900}
+.promo small{font-size:13px}
+</style>
+<div class="promo" id="pban" hidden><div class="wrap"><span id="promot"></span></div></div>
+
+<style>
+.cat h2{margin-bottom:6px}
+.sub{color:var(--mut);margin:0 0 18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:700}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.prod{display:flex;flex-direction:column;text-align:left;border:1.5px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);padding:0;cursor:pointer;overflow:hidden;transition:transform .15s}
+.prod:hover{transform:translateY(-3px);border-color:var(--c)}
+.art{position:relative;display:grid;place-items:center;height:120px;background:var(--c)}
+.art svg{width:64px;height:64px}
+.hot{position:absolute;top:10px;left:10px;background:var(--red);color:#fff;font-size:13px;padding:2px 8px;border-radius:8px}
+.pn{font-weight:900;font-size:18px;padding:12px 14px 0;line-height:1.2}
+.pf{padding:2px 14px 0;font-weight:700;white-space:nowrap}
+.pk{padding:2px 14px 14px;color:var(--mut);font-size:14px}
+.empty{grid-column:1/-1;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+@media(max-width:440px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.art{height:92px}.art svg{width:48px;height:48px}.pn{font-size:16px}}
+</style>
+<section class="band cat" id="catalogue"><div class="wrap">
+  <h2>Choisis ce que tu veux recharger</h2>
+  <p class="sub">Touche un produit, choisis ton pack, paie, c'est livré.</p>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+  <p class="note">Prix en gourdes. Chaque commande est confirmée sur WhatsApp avant le paiement.</p>
+</div></section>
+
+<style>
+.steps{background:var(--card)}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.step{background:var(--bg);border-radius:20px;padding:20px;border:1.5px solid var(--line)}
+.step svg{width:52px;height:52px;margin-bottom:10px}
+.step h3{font-size:20px;margin-bottom:6px}
+.step p{margin:0;color:var(--mut)}
+@media(max-width:760px){.sgrid{grid-template-columns:1fr}}
+</style>
+<section class="band steps"><div class="wrap">
+  <h2>Trois étapes, zéro mot de passe</h2>
+  <div class="sgrid">
+    <div class="step"><svg viewBox="0 0 52 52"><rect width="52" height="52" rx="14" fill="#1f3cff"/><text x="26" y="34" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="22" fill="#fff">ID</text></svg><h3>Entre ton ID</h3><p>Ton ID de joueur, ton numéro Digicel ou Natcom, ou ton WhatsApp pour recevoir un code. Jamais ton mot de passe.</p></div>
+    <div class="step"><svg viewBox="0 0 52 52"><rect width="52" height="52" rx="14" fill="#ffdf2b"/><text x="26" y="34" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="22" fill="#0e1033">G</text></svg><h3>Paie en gourdes</h3><p>On t'envoie le numéro MonCash ou NatCash sur WhatsApp. Tu paies, tu nous envoies la confirmation.</p></div>
+    <div class="step"><svg viewBox="0 0 52 52"><rect width="52" height="52" rx="14" fill="#12a150"/><path d="M15 27l8 8 15-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>C'est livré</h3><p>Les diamants arrivent dans ton jeu, ou ton code t'est envoyé sur WhatsApp, avec un reçu.</p></div>
+  </div>
+</div></section>
+
+<style>
+.duo .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.box{border-radius:24px;padding:clamp(20px,3vw,32px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start}
+.box svg{width:72px;height:72px}
+.box h3{font-size:24px;margin-bottom:8px}
+.box p{margin:0 0 12px}
+.tt{background:#0e1033;color:#fff}
+.tt p{color:#d6d9f5}
+.ic{background:var(--card);border:1.5px solid var(--line)}
+.ic p{color:var(--mut)}
+.box .btn{min-height:44px}
+@media(max-width:860px){.duo .wrap{grid-template-columns:1fr}}
+@media(max-width:440px){.box{grid-template-columns:1fr}}
+</style>
+<section class="band duo" id="speciaux"><div class="wrap">
+  <div class="box tt">
+    <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#ffdf2b"/><circle cx="36" cy="36" r="25" fill="none" stroke="#0e1033" stroke-width="4"/><path d="M40 20v22a7 7 0 1 1-7-7" fill="none" stroke="#0e1033" stroke-width="5" stroke-linecap="round"/><path d="M40 20c1 6 5 9 10 9" fill="none" stroke="#ff3b30" stroke-width="5" stroke-linecap="round"/></svg>
+    <div><h3>Coins TikTok, la méthode sûre</h3>
+    <p>Tu achètes une carte Google Play ou Apple chez nous, puis tu recharges tes coins directement dans l'app TikTok. Ton compte ne risque rien et tu gardes le contrôle.</p>
+    <button class="btn" data-open="tt">Acheter des coins</button></div>
+  </div>
+  <div class="box ic">
+    <svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="20" fill="#1f3cff"/><path d="M22 48h28a10 10 0 0 0 0-20 14 14 0 0 0-27 3 8.5 8.5 0 0 0-1 17z" fill="#fff"/><path d="M36 33v11M31 39l5 5 5-5" fill="none" stroke="#1f3cff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><h3>Plus d'espace iCloud</h3>
+    <p>Une carte Apple ajoute du solde à ton compte Apple, et ce solde paie ton abonnement iCloud+ (50 Go, 200 Go ou 2 To). Ta carte doit être du même pays que ton compte Apple.</p>
+    <button class="btn" data-open="ic">Choisir une carte</button></div>
+  </div>
+</div></section>
+
+<style>
+.orders h2{margin-bottom:14px}
+.olist{display:grid;gap:10px}
+.orow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:14px 16px;border-radius:16px;background:var(--card);border:1.5px solid var(--line)}
+.orow b{font-weight:900}
+.orow span{color:var(--mut);font-size:14px}
+.orow .amt{font-weight:700;white-space:nowrap;text-align:right}
+.ok{color:var(--ok);font-weight:700;font-size:14px;white-space:nowrap;text-align:right}
+</style>
+<section class="band orders" id="commandes"><div class="wrap">
+  <h2>Tes dernières commandes</h2>
+  <div class="olist" id="olist"></div>
+</div></section>
+
+<style>
+.faq{background:var(--card)}
+.faq .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px)}
+details{border-bottom:1.5px solid var(--line);padding:14px 0}
+summary{font-weight:700;font-size:18px;cursor:pointer;min-height:32px}
+details p{margin:8px 0 0;color:var(--mut)}
+.pay{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.pay span{padding:10px 14px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);font-weight:700}
+.wa{display:block;font-size:22px;font-weight:900;margin-top:6px}
+@media(max-width:760px){.faq .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band faq" id="aide"><div class="wrap">
+  <div>
+    <h2>Besoin d'aide ?</h2>
+    <p class="sub" style="margin-top:12px">Écris-nous sur WhatsApp avec ton numéro de commande.</p>
+    <a class="wa walink" id="wanum" href="#aide">+509</a>
+    <div class="pay"><span>MonCash</span><span>NatCash</span></div>
+  </div>
+  <div>
+    <details open><summary>Combien de temps pour la livraison ?</summary><p>En général quelques minutes après la confirmation du paiement. Si ça prend plus de 30 minutes, écris-nous avec ton numéro de commande.</p></details>
+    <details><summary>Et si je me trompe d'ID ?</summary><p>Vérifie toujours le pseudo affiché avant de payer. Une fois les diamants envoyés sur un autre compte, l'éditeur du jeu ne les rend presque jamais.</p></details>
+    <details><summary>Pourquoi vous ne demandez pas mon mot de passe ?</summary><p>Parce qu'on n'en a pas besoin. Ne donne jamais ton mot de passe à personne, même pas à nous.</p></details>
+    <details><summary>Ma carte Apple ou Google Play ne marche pas</summary><p>La carte doit être du même pays que ton compte. Nos cartes sont des cartes US : ton compte doit être réglé sur les États-Unis.</p></details>
+    <details><summary>Comment marche l'achat d'USDT ou de Bitcoin ?</summary><p>Choisis le montant et le réseau (TRC20 ou BEP20 pour l'USDT), colle l'adresse de ton wallet et paie en gourdes. Réservé aux 18 ans et plus, avec une pièce d'identité à la première commande. Vérifie bien le réseau : un envoi sur le mauvais réseau est perdu.</p></details>
+    <details><summary>Je suis mineur, je peux acheter ?</summary><p>Demande l'accord d'un parent avant de payer. Les achats livrés ne sont pas remboursables.</p></details>
+  </div>
+</div></section>
+
+<style>
+footer{background:#0e1033;color:#c9cdf0;padding:28px max(5vw,16px)}
+footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+footer .logo{color:#fff}
+footer p{margin:0;font-size:14px}
+</style>
+<footer><div class="wrap">
+  <a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffdf2b"/><path d="M18 4 8 18h7l-2 10 11-15h-7z" fill="#0e1033"/></svg>Zap<span style="color:#ffdf2b">Rechaj</span></a>
+  <p>Recharges de jeux, coins, téléphone et cartes cadeaux en Haïti. Les marques citées appartiennent à leurs propriétaires.</p>
+</div></footer>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(8,10,35,.55);z-index:40;display:none}
+.ov.on{display:block}
+.panel{position:fixed;top:0;right:0;height:100%;width:min(480px,100%);background:var(--bg);z-index:41;overflow-y:auto;transform:translateX(105%);transition:transform .25s;padding:0 0 24px}
+.panel.on{transform:none}
+.ph{display:flex;align-items:center;gap:12px;padding:16px 20px;background:var(--c,#1f3cff);color:#fff;position:sticky;top:0;z-index:2}
+.ph h3{font-size:22px;flex:1}
+.x{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:22px;cursor:pointer}
+.pb{padding:18px 20px}
+.lbl{display:block;font-weight:700;margin:18px 0 8px}
+.lbl:first-child{margin-top:0}
+.packs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pack{min-height:64px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-align:left;padding:10px 12px;cursor:pointer}
+.pack b{display:block;font-size:15px;line-height:1.25}
+.pack span{font-size:14px;color:var(--mut);white-space:nowrap}
+.pack[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+.fld{display:flex;gap:8px}
+.fld input{flex:1;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}
+.ghost{min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid var(--blue);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+.msg{font-size:14px;margin-top:6px;min-height:20px}
+.msg.good{color:var(--ok)}.msg.bad{color:var(--red)}
+.pnote{font-size:14px;color:var(--mut);margin:0 0 4px}
+.sum{margin-top:20px;padding:14px;border-radius:14px;background:var(--card);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.sum .t{font-weight:900;font-size:22px;white-space:nowrap}
+.go{width:100%;margin-top:14px;min-height:54px;font-size:17px}
+.center{text-align:center;padding:40px 20px}
+.spin{width:72px;height:72px;margin:0 auto 14px;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(.85)}}
+.sel{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}
+.adult{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:15px}
+.adult input{width:22px;height:22px;flex:none;margin-top:1px}
+.code{font:700 22px/1.2 ui-monospace,monospace;letter-spacing:.06em;padding:14px;border-radius:14px;background:var(--card);border:1.5px dashed var(--blue);margin:14px 0;overflow-wrap:anywhere}
+.row2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+</style>
+<div class="ov" id="ov"></div>
+<aside class="panel" id="panel" aria-label="Commande" role="dialog" aria-modal="true">
+  <div class="ph"><h3 id="ptitle">Produit</h3><button class="x" id="close" aria-label="Fermer">×</button></div>
+  <div id="pbody"></div>
+</aside>
+
+<script src="config.js"></script>
+<script>
+{
+// ===== Valeurs de secours =====
+// Le site lit les vrais produits, prix, WhatsApp et promo dans la base (page admin.html).
+// Ces valeurs ne servent que si la base ne répond pas.
+// Ton numéro WhatsApp Business : indicatif 509 + 8 chiffres, sans espace ni +
+let WHATSAPP='50946897110';
+// Promo affichée sous l'accueil ('' pour la cacher)
+let PROMO='';
+// Tes prix sont dans la liste P juste en dessous : [nom du pack, prix en gourdes]
+// =====================
+let P=[
+{id:'ff',name:'Free Fire',cat:'jeux',kind:'id',ico:'gem',color:'#ff7a00',hot:1,tags:'diamants garena booyah',packs:[['100+10 diamants',155],['310+31 diamants',470],['520+52 diamants',780],['1060+106 diamants',1500],['2180+218 diamants',3050],['5600+560 diamants',7100],['Abonnement semaine',390],['Abonnement mois',1650],['Booyah Pass',490],['Level Up Pass',990]]},
+{id:'tt',name:'Coins TikTok',cat:'tiktok',kind:'code',ico:'coin',color:'#0e1033',hot:1,tags:'tiktok live cadeaux',note:'Tu reçois une carte Google Play ou Apple, puis tu achètes tes coins dans l\'app TikTok.',packs:[['Google Play 5 $',720],['Google Play 10 $',1420],['Google Play 25 $',3500],['Apple 5 $',720],['Apple 10 $',1420],['Apple 25 $',3500]]},
+{id:'pubg',name:'PUBG Mobile',cat:'jeux',kind:'id',ico:'target',color:'#e09a00',tags:'uc royale pass',packs:[['60 UC',150],['325 UC',720],['660 UC',1400],['1800 UC',3600]]},
+{id:'cod',name:'Call of Duty Mobile',cat:'jeux',kind:'id',ico:'target',color:'#3a4a2a',tags:'cp battle pass',packs:[['80 CP',160],['420 CP',780],['880 CP',1550],['2400 CP',4000]]},
+{id:'dg',name:'Digicel',cat:'tel',kind:'phone',ico:'phone',color:'#e4002b',tags:'recharge carte minutes data',packs:[['Recharge 100 G',105],['Recharge 250 G',260],['Recharge 500 G',515],['Recharge 1000 G',1025]]},
+{id:'nc',name:'Natcom',cat:'tel',kind:'phone',ico:'phone',color:'#00843d',tags:'recharge carte minutes data',packs:[['Recharge 100 G',105],['Recharge 250 G',260],['Recharge 500 G',515],['Recharge 1000 G',1025]]},
+{id:'rbx',name:'Roblox',cat:'jeux',kind:'code',ico:'cube',color:'#3b3f46',tags:'robux',packs:[['Carte 10 $ · 800 Robux',1450],['Carte 25 $ · 2000 Robux',3550]]},
+{id:'bs',name:'Blood Strike',cat:'jeux',kind:'id',ico:'target',color:'#b3122e',tags:'golds',packs:[['100 Golds',150],['500 Golds',720],['1000 Golds',1400]]},
+{id:'ef',name:'eFootball',cat:'jeux',kind:'id',ico:'ball',color:'#0a3d91',tags:'pieces coins foot',packs:[['130 pièces',190],['550 pièces',760],['1040 pièces',1400]]},
+{id:'fc',name:'EA FC Mobile',cat:'jeux',kind:'id',ico:'ball',color:'#0b7a55',tags:'fc points foot fifa',packs:[['100 FC Points',160],['500 FC Points',760],['1070 FC Points',1500]]},
+{id:'sc',name:'Clash · Brawl Stars',cat:'jeux',kind:'email',ico:'gem',color:'#6b3fd1',tags:'gemmes supercell clash of clans royale',packs:[['80 gemmes',150],['500 gemmes',720],['1200 gemmes',1450]]},
+{id:'fn',name:'Fortnite',cat:'jeux',kind:'code',ico:'cube',color:'#2a6cd6',tags:'v-bucks vbucks',packs:[['1000 V-Bucks',1300],['2800 V-Bucks',3300]]},
+{id:'gp',name:'Google Play',cat:'cartes',kind:'code',ico:'card',color:'#01875f',tags:'carte cadeau android',packs:[['Carte 5 $',720],['Carte 10 $',1420],['Carte 25 $',3500],['Carte 50 $',6950]]},
+{id:'ap',name:'Apple / iTunes',cat:'cartes',kind:'code',ico:'card',color:'#1c1c1e',tags:'carte cadeau iphone app store',packs:[['Carte 5 $',720],['Carte 10 $',1420],['Carte 25 $',3500],['Carte 50 $',6950]]},
+{id:'ps',name:'PlayStation',cat:'cartes',kind:'code',ico:'card',color:'#0050d4',tags:'psn ps5 ps4',packs:[['Carte 10 $',1450],['Carte 25 $',3600],['Carte 50 $',7100]]},
+{id:'stm',name:'Steam',cat:'cartes',kind:'code',ico:'card',color:'#1b2838',tags:'pc jeux',packs:[['Carte 10 $',1450],['Carte 20 $',2880],['Carte 50 $',7100]]},
+{id:'nf',name:'Netflix',cat:'cartes',kind:'code',ico:'card',color:'#c4101a',tags:'films series abonnement',packs:[['Carte 15 $',2150],['Carte 30 $',4250]]},
+{id:'ic',name:'Stockage iCloud',cat:'stock',kind:'code',ico:'cloud',color:'#1f3cff',tags:'icloud apple espace photos',note:'Carte Apple : son solde paie iCloud+. Durées données environ, selon le prix de ton plan.',packs:[['Carte 3 $ · ~3 mois de 50 Go',450],['Carte 10 $ · ~3 mois de 200 Go',1420],['Carte 25 $ · ~8 mois de 200 Go',3500],['Carte 50 $ · ~5 mois de 2 To',6950]]},
+{id:'usdt',name:'USDT',cat:'crypto',kind:'wallet',ico:'usdt',color:'#26a17b',nets:['TRC20','BEP20'],tags:'tether crypto dollar stablecoin',note:'Taux du jour : 1 USDT = 138 G. Réservé aux 18 ans et plus, pièce d\'identité demandée à la première commande.',packs:[['10 USDT',1380],['25 USDT',3450],['50 USDT',6900],['100 USDT',13800]]},
+{id:'btc',name:'Bitcoin',cat:'crypto',kind:'wallet',ico:'btc',color:'#f7931a',nets:['Bitcoin'],tags:'btc crypto',note:'Montant en dollars, converti en BTC au cours du moment. Réservé aux 18 ans et plus, pièce d\'identité demandée à la première commande.',packs:[['10 $ de BTC',1400],['25 $ de BTC',3500],['50 $ de BTC',7000],['100 $ de BTC',14000]]},
+{id:'g1',name:'Google One',cat:'stock',kind:'code',ico:'cloud',color:'#01875f',tags:'stockage google drive photos',note:'Carte Google Play : son solde paie l\'abonnement Google One.',packs:[['Carte 5 $',720],['Carte 10 $',1420],['Carte 25 $',3500]]}
+];
+const CATS=[['tous','Tout'],['jeux','Jeux'],['tiktok','TikTok'],['tel','Recharges téléphone'],['cartes','Cartes cadeaux'],['stock','Stockage iCloud'],['crypto','Crypto']];
+const KIND={id:'Recharge par ID',code:'Code livré',phone:'Par numéro',email:'Par Supercell ID',wallet:'Vers ton wallet'};
+const ICO={
+gem:'<path d="M16 22h32l8 10-24 26L8 32z" fill="#fff"/><path d="M16 22l8 10h16l8-10M8 32h48M24 32l8 26 8-26" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2.5"/>',
+coin:'<circle cx="32" cy="32" r="26" fill="#ffdf2b"/><circle cx="32" cy="32" r="19" fill="none" stroke="#0e1033" stroke-width="3"/><path d="M35 19v19a6 6 0 1 1-6-6" fill="none" stroke="#0e1033" stroke-width="4.5" stroke-linecap="round"/>',
+target:'<circle cx="32" cy="32" r="24" fill="none" stroke="#fff" stroke-width="5"/><circle cx="32" cy="32" r="9" fill="#fff"/><path d="M32 2v14M32 48v14M2 32h14M48 32h14" stroke="#fff" stroke-width="5"/>',
+phone:'<rect x="18" y="6" width="28" height="52" rx="7" fill="#fff"/><rect x="22" y="13" width="20" height="34" rx="3" fill="rgba(0,0,0,.18)"/><path d="M34 18l-8 12h6l-2 10 8-13h-6z" fill="#ffdf2b"/>',
+cube:'<path d="M32 6l24 13v26L32 58 8 45V19z" fill="#fff"/><path d="M8 19l24 13 24-13M32 32v26" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="3"/>',
+ball:'<circle cx="32" cy="32" r="25" fill="#fff"/><path d="M32 20l11 8-4 13H25l-4-13z" fill="#0e1033"/><path d="M32 7v13M43 28l12-4M39 41l7 11M25 41l-7 11M21 28L9 24" stroke="#0e1033" stroke-width="3"/>',
+card:'<rect x="6" y="14" width="52" height="36" rx="7" fill="#fff"/><rect x="6" y="22" width="52" height="7" fill="rgba(0,0,0,.2)"/><rect x="12" y="37" width="20" height="5" rx="2" fill="rgba(0,0,0,.25)"/><circle cx="48" cy="40" r="5" fill="#ffdf2b"/>',
+usdt:'<circle cx="32" cy="32" r="26" fill="#fff"/><path d="M20 20h24M32 20v26" stroke="#26a17b" stroke-width="6" stroke-linecap="round"/><ellipse cx="32" cy="30" rx="13" ry="4" fill="none" stroke="#26a17b" stroke-width="3"/>',
+btc:'<circle cx="32" cy="32" r="26" fill="#fff"/><text x="32" y="43" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="32" fill="#f7931a">\u20bf</text>',
+cloud:'<path d="M16 46h32a10 10 0 0 0 0-20 15 15 0 0 0-29 3 8.5 8.5 0 0 0-3 17z" fill="#fff"/>'};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('fr-FR').replace(/ | /g,' ')+' G';
+let cat='tous',q='';
+function chips(){$('#chips').innerHTML=CATS.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${k===cat}">${l}</button>`).join('')}
+function grid(){
+  const list=P.filter(p=>(cat==='tous'||p.cat===cat)&&(p.name+' '+p.tags).toLowerCase().includes(q));
+  $('#grid').innerHTML=list.length?list.map(p=>`<button class="prod" data-id="${p.id}" style="--c:${p.color}"><span class="art"><svg viewBox="0 0 64 64" aria-hidden="true">${ICO[p.ico]||ICO.card}</svg>${p.hot?'<b class="hot">Top vente</b>':''}</span><span class="pn">${esc(p.name)}</span><span class="pf">dès ${fmt(Math.min(...p.packs.map(x=>x[1])))}</span><span class="pk">${KIND[p.kind]}</span></button>`).join(''):'<p class="empty">Aucun produit trouvé. Écris-nous sur WhatsApp, on peut sûrement le trouver.</p>';
+}
+function setCat(k){cat=k;chips();grid()}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setCat(b.dataset.k)});
+document.querySelectorAll('[data-cat]').forEach(a=>a.addEventListener('click',()=>{q='';$('#q').value='';setCat(a.dataset.cat)}));
+$('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();if(q)cat='tous';chips();grid()});
+$('#sform').addEventListener('submit',e=>{e.preventDefault();document.getElementById('catalogue').scrollIntoView({behavior:'smooth'})});
+
+let orders=[];
+try{orders=JSON.parse(localStorage.getItem('zr-orders')||'[]')}catch(e){orders=[]}
+function olist(){$('#olist').innerHTML=orders.length?orders.slice(0,5).map(o=>`<div class="orow"><b>${esc(o.p)} · ${esc(o.k)}</b><span class="amt">${fmt(o.a)}</span><span>${esc(o.n)} · ${esc(o.d)}</span><span class="ok">${esc(o.s||'Envoyée')}</span></div>`).join(''):'<p class="sub">Aucune commande pour l\'instant. Tes commandes envoyées sur WhatsApp apparaîtront ici.</p>'}
+
+const ov=$('#ov'),panel=$('#panel'),body=$('#pbody');
+let cur=null,pk=0,verified=false,method='MonCash',net='';
+const ADDR={TRC20:v=>/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(v),BEP20:v=>/^0x[0-9a-fA-F]{40}$/.test(v),Bitcoin:v=>/^(bc1[0-9a-z]{25,60}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$/.test(v)};
+const FIELD={
+ id:{l:'Ton ID de joueur',ph:'Ex. 1234567890',im:'numeric',ok:v=>/^\d{6,12}$/.test(v),err:'Un ID a entre 6 et 12 chiffres.'},
+ phone:{l:'Numéro à recharger',ph:'Ex. 3712 3456',im:'tel',ok:v=>/^\d{8}$/.test(v.replace(/\s/g,'')),err:'Entre les 8 chiffres du numéro.'},
+ email:{l:'E-mail de ton Supercell ID',ph:'nom@exemple.com',im:'email',ok:v=>/^\S+@\S+\.\S+$/.test(v),err:'E-mail invalide.'},
+ wallet:{l:'Adresse de ton wallet',ph:'Colle ton adresse ici',im:'text',ok:v=>ADDR[net](v),err:'Adresse invalide pour ce réseau. Vérifie bien : un envoi sur le mauvais réseau est perdu.'},
+ code:{l:'Ton WhatsApp (pour recevoir le code)',ph:'Ex. 3712 3456',im:'tel',ok:v=>/^\d{8}$/.test(v.replace(/\s/g,'')),err:'Entre les 8 chiffres de ton WhatsApp.'}};
+function open(id){
+  cur=P.find(p=>p.id===id);if(!cur)return;pk=0;verified=cur.kind!=='id';method='MonCash';net=cur.nets?cur.nets[0]:'';
+  panel.style.setProperty('--c',cur.color);$('#ptitle').textContent=cur.name;form();
+  ov.classList.add('on');panel.classList.add('on');setTimeout(()=>$('#close').focus(),50);
+}
+function close(){ov.classList.remove('on');panel.classList.remove('on')}
+function form(){
+  const f=FIELD[cur.kind],p=cur.packs[pk];
+  body.innerHTML=`<div class="pb">
+  ${cur.note?`<p class="pnote">${esc(cur.note)}</p>`:''}
+  <span class="lbl">1. Choisis ton pack</span>
+  <div class="packs">${cur.packs.map((x,i)=>`<button class="pack" data-i="${i}" aria-pressed="${i===pk}"><b>${esc(x[0])}</b><span>${fmt(x[1])}</span></button>`).join('')}</div>
+  ${cur.nets&&cur.nets.length>1?`<span class="lbl">Réseau</span><div class="packs">${cur.nets.map(n=>`<button class="pack" data-n="${n}" aria-pressed="${n===net}"><b>${n}</b><span>${n==='TRC20'?'Tron':'BNB Chain'}</span></button>`).join('')}</div>`:''}
+  <label class="lbl" for="fv">2. ${f.l}${cur.nets?' ('+net+')':''}</label>
+  <div class="fld"><input id="fv" inputmode="${f.im}" placeholder="${f.ph}" autocomplete="off">${cur.kind==='id'?'<button class="ghost" id="ver">Vérifier</button>':''}</div>
+  <div class="msg" id="fm"></div>
+  <span class="lbl">3. Paiement</span>
+  <div class="packs" id="meth">${['MonCash','NatCash'].map(m=>`<button class="pack" data-m="${m}" aria-pressed="${m===method}"><b>${m}</b><span>Numéro envoyé sur WhatsApp</span></button>`).join('')}</div>
+  <label class="lbl" for="src">Comment tu nous as connus ?</label>
+  <select id="src" class="sel"><option value="">Choisis</option>${['TikTok','Un ami','Tournoi Free Fire','Agent ou boutique','WhatsApp','Facebook','Autre'].map(o=>`<option>${o}</option>`).join('')}</select>
+  <label class="lbl" for="promo">Code promo (facultatif)</label>
+  <div class="fld"><input id="promo" placeholder="Ex. KENZO10" autocomplete="off" autocapitalize="characters"></div>
+  ${cur.cat==='crypto'?'<label class="adult"><input type="checkbox" id="adult"> J\'ai 18 ans ou plus et j\'accepte de montrer une pièce d\'identité.</label><div class="msg" id="am"></div>':''}
+  <div class="sum"><span>${esc(cur.name)} · <span id="sk">${esc(p[0])}</span></span><span></span><span>Total</span><span class="t" id="st">${fmt(p[1])}</span></div>
+  <button class="btn go" id="go">Commander sur WhatsApp · ${fmt(p[1])}</button>
+  <p class="note">Tu paies seulement après confirmation sur WhatsApp.</p></div>`;
+}
+function upd(){const p=cur.packs[pk];$('#sk').textContent=p[0];$('#st').textContent=fmt(p[1]);$('#go').textContent=`Commander sur WhatsApp · ${fmt(p[1])}`}
+body.addEventListener('click',e=>{
+  const pb=e.target.closest('[data-i]');if(pb){pk=+pb.dataset.i;body.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-pressed',b===pb));upd();return}
+  const nb=e.target.closest('[data-n]');if(nb){net=nb.dataset.n;const v=$('#fv').value;form();$('#fv').value=v;return}
+  const mb=e.target.closest('[data-m]');if(mb){method=mb.dataset.m;body.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b===mb));upd();return}
+  if(e.target.id==='ver'){verify();return}
+  if(e.target.id==='go'){pay();return}
+  if(e.target.id==='again'){form();return}
+  if(e.target.id==='done'){close();return}
+  if(e.target.id==='cp'){const t=$('#cv').textContent;try{navigator.clipboard.writeText(t).then(()=>{e.target.textContent='Copié'},()=>{e.target.textContent='Sélectionne et copie'})}catch(err){e.target.textContent='Sélectionne et copie'}}
+});
+body.addEventListener('input',e=>{if(e.target.id==='fv'&&cur.kind==='id'){verified=false;const m=$('#fm');m.textContent='';m.className='msg'}});
+function verify(){
+  const v=$('#fv').value.trim(),m=$('#fm');
+  if(!FIELD.id.ok(v)){m.textContent=FIELD.id.err;m.className='msg bad';return false}
+  verified=true;m.textContent='ID au bon format. On confirmera ton pseudo sur WhatsApp avant la recharge.';m.className='msg good';return true;
+}
+function pay(){
+  const f=FIELD[cur.kind],v=$('#fv').value.trim(),fm=$('#fm');
+  if(!f.ok(v)){fm.textContent=f.err;fm.className='msg bad';$('#fv').focus();return}
+  if(cur.kind==='id'&&!verified&&!verify())return;
+  if(cur.cat==='crypto'&&!$('#adult').checked){const am=$('#am');am.textContent='Coche la case pour continuer.';am.className='msg bad';return}
+  const p=cur.packs[pk],n='ZR-'+(1000+Math.floor(Math.random()*9000));
+  const L=['Bonjour ZapRechaj, nouvelle commande '+n,'Produit : '+cur.name,'Pack : '+p[0]];
+  if(cur.nets)L.push('Réseau : '+net);
+  L.push(f.l+' : '+v,'Total : '+fmt(p[1]),'Paiement : '+method);
+  const src=$('#src').value,pc=$('#promo').value.trim().toUpperCase();
+  if(pc)L.push('Code promo : '+pc);
+  if(src)L.push('Connu par : '+src);
+  const url='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(L.join('\n'));
+  const now=new Date(),d=now.toLocaleDateString('fr-FR')+' à '+now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  orders.unshift({n,p:cur.name,k:p[0],a:p[1],d,s:'Envoyée'});
+  try{localStorage.setItem('zr-orders',JSON.stringify(orders.slice(0,20)))}catch(e){}
+  olist();
+  body.innerHTML=`<div class="center"><svg viewBox="0 0 64 64" width="72" height="72"><rect width="64" height="64" rx="18" fill="#ffdf2b"/><path d="M36 8 16 36h14l-4 20 22-30H34z" fill="#0e1033"/></svg>
+  <h3 style="margin-top:12px">Dernière étape : WhatsApp</h3>
+  <p class="sub" style="margin-top:8px">Envoie ta commande ${n}. On te répond avec le numéro ${esc(method)} pour payer, puis on livre.</p>
+  <div class="sum" style="text-align:left"><span>Commande</span><b>${n}</b><span>${esc(cur.name)}</span><b>${esc(p[0])}</b><span>Total</span><b>${fmt(p[1])}</b></div>
+  <a class="btn go" href="${url}" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>
+  <div class="row2"><button class="ghost" id="again">Nouvel achat</button><button class="ghost" id="done">Fermer</button></div></div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.prod,[data-open]');if(b)open(b.dataset.id||b.dataset.open)});
+ov.addEventListener('click',close);$('#close').addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('on'))close()});
+function applySettings(){
+  const wa='https://wa.me/'+WHATSAPP;
+  document.querySelectorAll('.walink').forEach(a=>{a.href=wa;a.target='_blank';a.rel='noopener'});
+  $('#wanum').textContent='+'+WHATSAPP.slice(0,3)+' '+WHATSAPP.slice(3,7)+' '+WHATSAPP.slice(7);
+  $('#promot').textContent=PROMO;$('#pban').hidden=!PROMO;
+}
+applySettings();chips();grid();olist();
+(async()=>{
+  const c=window.ZR_CONFIG;if(!c||!c.SUPABASE_URL)return;
+  const h={apikey:c.SUPABASE_KEY,Authorization:'Bearer '+c.SUPABASE_KEY};
+  try{
+    const [pr,st]=await Promise.all([
+      fetch(c.SUPABASE_URL+'/rest/v1/products?select=*&active=eq.true&order=sort.asc',{headers:h}),
+      fetch(c.SUPABASE_URL+'/rest/v1/settings?select=whatsapp,promo&id=eq.1',{headers:h})]);
+    if(pr.ok){
+      const rows=await pr.json();
+      const list=rows.map(r=>({id:String(r.id),name:String(r.name),cat:r.cat,kind:r.kind,ico:ICO[r.ico]?r.ico:'card',
+        color:/^#[0-9a-fA-F]{3,8}$/.test(r.color)?r.color:'#1f3cff',nets:Array.isArray(r.nets)&&r.nets.length?r.nets.filter(n=>ADDR[n]):undefined,
+        tags:String(r.tags||''),note:r.note?String(r.note):'',hot:!!r.hot,
+        packs:(Array.isArray(r.packs)?r.packs:[]).filter(x=>Array.isArray(x)&&x.length===2&&Number(x[1])>0).map(x=>[String(x[0]),Math.round(Number(x[1]))])}))
+        .filter(p=>p.packs.length&&FIELD[p.kind]&&!(p.kind==='wallet'&&!p.nets));
+      if(list.length){P=list;grid()}
+    }
+    if(st.ok){const s=(await st.json())[0];if(s){if(/^\d{11}$/.test(s.whatsapp||''))WHATSAPP=s.whatsapp;PROMO=String(s.promo||'');applySettings()}}
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
