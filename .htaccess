@@ -1,0 +1,4 @@
+# Fichiers du dépôt GitHub qui ne doivent pas être visibles sur le site
+RedirectMatch 404 ^/(supabase|variantes)(/.*)?$
+RedirectMatch 404 ^/README\.md$
+RedirectMatch 404 ^/\.git
